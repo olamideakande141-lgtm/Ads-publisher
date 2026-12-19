@@ -109,10 +109,8 @@ const PAGE = `<!DOCTYPE html>
   <button class="mode" data-mode="advertiser" onclick="setMode('advertiser')">Advertiser</button>
 </div>
 
-<!-- HOME -->
 <section id="v-dash" class="view"></section>
 
-<!-- PUBLISHER: add bots -->
 <section id="v-monetize" class="view hidden">
   <div class="box">
     <h3>Add your bot</h3>
@@ -128,7 +126,6 @@ const PAGE = `<!DOCTYPE html>
   <div id="p-list"></div>
 </section>
 
-<!-- PUBLISHER: withdraw -->
 <section id="v-withdraw" class="view hidden">
   <div class="box">
     <div class="ico">💵</div>
@@ -154,7 +151,6 @@ const PAGE = `<!DOCTYPE html>
   <div id="w-list"></div>
 </section>
 
-<!-- ADVERTISER: create campaign -->
 <section id="v-create" class="view hidden">
   <div class="box">
     <h3>New campaign</h3>
@@ -184,7 +180,6 @@ const PAGE = `<!DOCTYPE html>
   </div>
 </section>
 
-<!-- ADVERTISER: deposit -->
 <section id="v-deposit" class="view hidden">
   <div class="box">
     <div class="ico blue">💰</div>
@@ -202,7 +197,6 @@ const PAGE = `<!DOCTYPE html>
   </div>
 </section>
 
-<!-- FAQ -->
 <section id="v-faq" class="view hidden">
   <div class="box"><h3>How do I earn?</h3><p class="muted">Add your bot, put the verification code in its About text, then verify. Your SDK key lets your bot show ads and pays 0.75 USDT per 1000 views.</p></div>
   <div class="box"><h3>When can I withdraw?</h3><p class="muted">Earnings are locked for 7 days, then move to your available balance. Minimum withdrawal is 10 USDT.</p></div>
@@ -210,7 +204,6 @@ const PAGE = `<!DOCTYPE html>
   <div class="box"><h3>Need help?</h3><p class="muted">Contact @vinicius001jr on Telegram.</p></div>
 </section>
 
-<!-- ADMIN -->
 <section id="v-admin" class="view hidden">
   <div class="box">
     <h3>Credit a deposit</h3>
@@ -323,7 +316,6 @@ function showView(v) {
   if (v === "admin") loadAdmin();
 }
 
-// ---------- Home ----------
 async function loadDash() {
   const s = await api("/api/stats");
   let html = "";
@@ -379,7 +371,6 @@ function campCardAdv(c) {
     '<br>Status: <b>' + esc(c.status) + '</b></div></div>';
 }
 
-// ---------- Publisher ----------
 function botInput() { return $("p-bot").value.trim(); }
 
 async function loadMonetize() {
@@ -444,7 +435,6 @@ async function withdraw() {
   } catch (e) { alertMsg(e.message); }
 }
 
-// ---------- Advertiser ----------
 function showRate() { $("c-rate").textContent = RATE_TEXT[$("c-type").value] || ""; }
 
 function loadCreate() { showRate(); }
@@ -473,7 +463,6 @@ function loadDeposit() {
   $("dep-btc").textContent = ME.deposit_btc || "Not set yet";
 }
 
-// ---------- Admin ----------
 function campCard(c) {
   let btns = "";
   if (c.status === "pending") {
@@ -538,7 +527,6 @@ async function adminDeposit() {
   } catch (e) { alertMsg(e.message); }
 }
 
-// ---------- Sponsored intro ----------
 let adLeft = 5;
 const adTimer = setInterval(function () {
   adLeft--;
@@ -551,7 +539,6 @@ const adTimer = setInterval(function () {
 }, 1000);
 function closeAd() { $("ad-screen").classList.add("gone"); }
 
-// ---------- Start ----------
 loadMe()
   .then(function () { renderNav(); showView("dash"); })
   .catch(function (e) { alertMsg(e.message); });
@@ -560,6 +547,7 @@ loadMe()
 </html>`;
 
 const enc = new TextEncoder();
+const M = 1000000;
 const MIN_BUDGET = 15 * M;
 const MIN_DEPOSIT = 50 * M;
 const MIN_WITHDRAW = 10 * M;
@@ -567,14 +555,12 @@ const BTC_FEE = 2 * M;
 const HOLD_SECONDS = 7 * 86400;
 const MAX_AUTH_AGE = 86400;
 
-// Advertiser price per 1000 units (set by the platform, not the advertiser)
 const RATES = {
   view: 15 * M,
   channel_join: 15 * M,
   bot_start: 20 * M,
 };
 
-// Publisher payout per view: 0.75 USDT per 1000 views = 750 micro per view
 const PUB_VIEW_MICRO = 750;
 
 class Problem extends Error {
@@ -623,7 +609,6 @@ function toMicro(v) {
   return Math.round(n * M);
 }
 
-// Checks that a request really came from Telegram. Returns the user or null.
 async function verifyInitData(initData, token) {
   if (!initData || !token) return null;
   const params = new URLSearchParams(initData);
@@ -703,8 +688,6 @@ export default {
   },
 };
 
-// ---------- SDK (used by publisher bots, not by Telegram users) ----------
-
 async function sdkAd(url, env) {
   const db = env.DB;
   const pub = await publisherByKey(db, url.searchParams.get("key"));
@@ -715,7 +698,6 @@ async function sdkAd(url, env) {
   const day = today();
   const vkey = await sha256Hex(pub.id + ":" + viewer);
 
-  // Only "view" campaigns are served until subscriber and bot-start verification is built.
   const ad = await db.prepare(
     "SELECT c.id, c.ad_type, c.target, c.title, c.body, c.image, c.cpm_micro FROM campaigns c " +
     "WHERE c.status='active' AND c.ad_type='view' " +
@@ -759,7 +741,6 @@ async function sdkImpression(request, env) {
   if (seen) return json({ counted: false, reason: "already" });
 
   try {
-    // One transaction. Each step runs only if the previous one changed a row.
     const res = await db.batch([
       db.prepare(
         "UPDATE campaigns SET spent_micro = spent_micro + ? WHERE id=? AND status='active' " +
@@ -781,8 +762,6 @@ async function sdkImpression(request, env) {
     throw e;
   }
 }
-
-// ---------- Mini App API ----------
 
 async function handleApi(request, url, env) {
   const user = await verifyInitData(request.headers.get("X-Init-Data") || "", env.BOT_TOKEN);
@@ -888,7 +867,6 @@ async function publisherVerify(b, db, user) {
   if (!row) throw new Problem("Add your bot first.", 404);
   if (row.verified) return json({ bot, verified: true });
 
-  // Reads the bot's public profile page and looks for the code in its About text.
   const r = await fetch("https://t.me/" + bot.slice(1), { headers: { "User-Agent": "Mozilla/5.0" } });
   const html = await r.text();
   if (!html.includes(row.verify_code)) {
@@ -941,7 +919,7 @@ async function createCampaign(b, db, user, device) {
   if (image && !/^https:\/\//.test(image)) throw new Problem("Image must be an https link.");
   const countries = normCountries(b.countries);
 
-  const cpm = RATES[adType];                 // price is set by the platform
+  const cpm = RATES[adType];
   const budget = toMicro(b.budget);
   if (budget < MIN_BUDGET) throw new Problem("Minimum total budget is 15 USDT.");
   const daily = b.daily ? toMicro(b.daily) : budget;
@@ -1001,8 +979,6 @@ async function withdraw(b, db, user) {
   return json({ ok: true });
 }
 
-// ---------- Admin ----------
-
 async function adminRoute(request, url, db) {
   const p = url.pathname, m = request.method;
   if (m === "GET" && p === "/api/admin/overview") return adminOverview(db);
@@ -1023,7 +999,6 @@ async function adminCampaign(b, db) {
   const c = await db.prepare("SELECT * FROM campaigns WHERE id=?").bind(id).first();
   if (!c) throw new Problem("Campaign not found.", 404);
 
-  // action: [new status, allowed current statuses, give unused budget back?]
   const rules = {
     approve: ["active", ["pending"], false],
     reject: ["rejected", ["pending"], true],

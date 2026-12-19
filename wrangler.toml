@@ -1,8 +1,8 @@
-name = "adspublisher"
+name = "ads-publisher"
 main = "worker.js"
 compatibility_date = "2024-09-23"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "adspublisher"
-database_id = "paste-id-here"
+database_id = "f11440ae-f317-4bde-a3fd-b4e9d76b86c2"

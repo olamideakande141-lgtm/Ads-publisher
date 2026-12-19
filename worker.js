@@ -12,7 +12,7 @@ const PAGE = `<!DOCTYPE html>
   .top { background: #1ea7e8; color: #fff; padding: 14px 16px; display: flex;
     justify-content: space-between; align-items: center; }
   .top .brand { font-size: 18px; font-weight: 800; }
-  .top .hi { font-size: 13px; opacity: .9; }
+  .top .hi { font-size: 13px; opacity: .9; margin-right: 8px; }
   .top .adm { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 999px;
     padding: 6px 12px; font-size: 12px; font-weight: 700; }
   .modes { display: flex; gap: 8px; padding: 12px 16px; background: #1ea7e8; }
@@ -62,51 +62,20 @@ const PAGE = `<!DOCTYPE html>
   .nav button span { display: block; font-size: 20px; margin-bottom: 2px; }
   .nav button.on { color: #1a8fd6; font-weight: 700; }
   .hidden { display: none !important; }
-  #ad-screen { position: fixed; inset: 0; z-index: 99; background: #eef3fb;
-    display: flex; align-items: center; justify-content: center; padding: 20px; }
-  #ad-screen.gone { display: none; }
-  .ad-box { width: 100%; max-width: 360px; text-align: center; }
-  .ad-tag { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #64748b; margin-bottom: 10px; }
-  .ad-visual { height: 200px; border-radius: 22px; color: #fff; padding: 20px; box-sizing: border-box;
-    background: linear-gradient(160deg, #0b2d52, #1a8fd6);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .ad-title { font-size: 22px; font-weight: 800; }
-  .ad-sub { font-size: 13px; opacity: .85; margin-top: 6px; }
-  #ad-continue { margin-top: 18px; }
-  .ad-logo { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 8px;
-    font-weight: 800; font-size: 15px; color: #0b2d52; }
 </style>
 </head>
 <body>
-
-<div id="ad-screen">
-  <div class="ad-box">
-    <div class="ad-tag">Sponsored</div>
-    <div class="ad-visual">
-      <div class="ad-title">Earn by watching ads</div>
-      <div class="ad-sub">Publishers earn for every verified view</div>
-    </div>
-    <button class="btn" id="ad-continue" disabled onclick="closeAd()">Continue (<span id="ad-count">5</span>)</button>
-    <div class="ad-logo">
-      <svg width="28" height="28" viewBox="0 0 28 28">
-        <rect width="28" height="28" rx="7" fill="#1a8fd6"/>
-        <path d="M7 19 L14 7 L21 19 Z" fill="#fff"/>
-      </svg>
-      <span>AdsPublisher</span>
-    </div>
-  </div>
-</div>
 
 <div class="top">
   <span class="brand">AdsPublisher</span>
   <span>
     <span class="hi" id="hi"></span>
-    <button class="adm hidden" id="admin-btn" onclick="showView('admin')">Admin</button>
+    <button class="adm hidden" id="admin-btn" data-go="admin">Admin</button>
   </span>
 </div>
 <div class="modes">
-  <button class="mode on" data-mode="publisher" onclick="setMode('publisher')">Publisher</button>
-  <button class="mode" data-mode="advertiser" onclick="setMode('advertiser')">Advertiser</button>
+  <button class="mode on" data-mode="publisher">Publisher</button>
+  <button class="mode" data-mode="advertiser">Advertiser</button>
 </div>
 
 <section id="v-dash" class="view"></section>
@@ -117,9 +86,9 @@ const PAGE = `<!DOCTYPE html>
     <p class="muted">Publishers earn 0.75 USDT per 1000 views. Put the verification code in your bot's About text, then tap Verify.</p>
     <label>Your bot username</label>
     <input id="p-bot" placeholder="@yourbot">
-    <button class="btn" onclick="pubCode()">Get verification code</button>
-    <button class="btn2" onclick="pubVerify()">Verify</button>
-    <button class="btn2" onclick="pubRotate()">New SDK key</button>
+    <button class="btn" id="btn-code">Get verification code</button>
+    <button class="btn2" id="btn-verify">Verify</button>
+    <button class="btn2" id="btn-rotate">New SDK key</button>
     <div id="p-msg" class="muted" style="margin-top:10px"></div>
   </div>
   <div class="sec">Your bots</div>
@@ -144,7 +113,7 @@ const PAGE = `<!DOCTYPE html>
     </select>
     <label>Wallet address</label>
     <input id="w-address">
-    <button class="btn" onclick="withdraw()">Request withdrawal</button>
+    <button class="btn" id="btn-withdraw">Request withdrawal</button>
     <p class="muted">Withdrawals are reviewed by an admin before payment.</p>
   </div>
   <div class="sec">History</div>
@@ -155,7 +124,7 @@ const PAGE = `<!DOCTYPE html>
   <div class="box">
     <h3>New campaign</h3>
     <label>Type</label>
-    <select id="c-type" onchange="showRate()">
+    <select id="c-type">
       <option value="view">Views</option>
       <option value="channel_join">Channel subscribers</option>
       <option value="bot_start">Bot start</option>
@@ -175,7 +144,7 @@ const PAGE = `<!DOCTYPE html>
     <input id="c-budget" type="number" step="0.01">
     <label>Daily budget (USDT, optional)</label>
     <input id="c-daily" type="number" step="0.01">
-    <button class="btn" onclick="createCampaign()">Submit for approval</button>
+    <button class="btn" id="btn-campaign">Submit for approval</button>
     <p class="muted">The budget is reserved from your ad balance. An admin approves the campaign before it goes live.</p>
   </div>
 </section>
@@ -213,7 +182,7 @@ const PAGE = `<!DOCTYPE html>
     <input id="d-amount" type="number" step="0.01">
     <label>Transaction hash</label>
     <input id="d-tx">
-    <button class="btn" onclick="adminDeposit()">Credit</button>
+    <button class="btn" id="btn-credit">Credit</button>
   </div>
   <div class="sec">Campaigns</div>
   <div id="a-campaigns"></div>
@@ -248,7 +217,7 @@ function esc(s) {
   });
 }
 function fm(micro) { return (Number(micro || 0) / M).toFixed(2); }
-function alertMsg(m) { tg ? tg.showAlert(m) : alert(m); }
+function alertMsg(m) { if (tg) { tg.showAlert(m); } else { alert(m); } }
 
 function getDevice() {
   try {
@@ -297,7 +266,7 @@ function setMode(m) {
 
 function renderNav() {
   $("nav").innerHTML = NAV[MODE].map(function (n) {
-    return '<button data-v="' + n[0] + '" onclick="showView(\'' + n[0] + '\')"><span>' + n[1] + '</span>' + n[2] + '</button>';
+    return '<button data-v="' + n[0] + '"><span>' + n[1] + '</span>' + n[2] + '</button>';
   }).join("");
 }
 
@@ -311,7 +280,7 @@ function showView(v) {
   if (v === "dash") loadDash();
   if (v === "monetize") loadMonetize();
   if (v === "withdraw") loadWithdraw();
-  if (v === "create") loadCreate();
+  if (v === "create") showRate();
   if (v === "deposit") loadDeposit();
   if (v === "admin") loadAdmin();
 }
@@ -323,7 +292,7 @@ async function loadDash() {
     html += '<div class="hero"><span class="badge">Publisher command center</span>' +
       '<h1>Grow, monetize, withdraw.</h1>' +
       '<p>Your bots, earnings, and withdrawals in one place.</p>' +
-      '<button class="cta" onclick="showView(\'monetize\')">Monetize more</button></div>';
+      '<button class="cta" data-go="monetize">Monetize more</button></div>';
     html += '<div class="box"><div class="ico">💵</div><div class="label">Available balance</div>' +
       '<div class="val">$' + fm(ME.available_micro) + '</div>' +
       '<div class="sub">' + (ME.pending_micro > 0 ? 'Pending $' + fm(ME.pending_micro) + ' (locked ' + ME.hold_days + ' days)' : 'Ready to withdraw') + '</div></div>';
@@ -337,11 +306,11 @@ async function loadDash() {
     html += '<div class="hero"><span class="badge">Advertiser command center</span>' +
       '<h1>Launch campaigns with confidence.</h1>' +
       '<p>Track budget, reach, and campaign performance across Telegram.</p>' +
-      '<button class="cta" onclick="showView(\'create\')">Create campaign</button></div>';
+      '<button class="cta" data-go="create">Create campaign</button></div>';
     if (ME.available_micro < 15 * M) {
       html += '<div class="warn"><b>Your ad balance is low</b>' +
         '<p>Deposit funds to keep campaigns running.</p>' +
-        '<button class="btn small" onclick="showView(\'deposit\')">Deposit</button></div>';
+        '<button class="btn small" data-go="deposit">Deposit</button></div>';
     }
     html += '<div class="box"><div class="ico blue">💼</div><div class="label">Ad balance</div>' +
       '<div class="val">$' + fm(ME.available_micro) + '</div>' +
@@ -437,8 +406,6 @@ async function withdraw() {
 
 function showRate() { $("c-rate").textContent = RATE_TEXT[$("c-type").value] || ""; }
 
-function loadCreate() { showRate(); }
-
 async function createCampaign() {
   try {
     await api("/api/campaigns", {
@@ -466,14 +433,14 @@ function loadDeposit() {
 function campCard(c) {
   let btns = "";
   if (c.status === "pending") {
-    btns = '<button class="btn small" onclick="campAct(' + c.id + ',&quot;approve&quot;)">Approve</button> ' +
-           '<button class="btn2 small" onclick="campAct(' + c.id + ',&quot;reject&quot;)">Reject and refund</button>';
+    btns = '<button class="btn small" data-camp="' + c.id + '" data-act="approve">Approve</button> ' +
+           '<button class="btn2 small" data-camp="' + c.id + '" data-act="reject">Reject and refund</button>';
   } else if (c.status === "active") {
-    btns = '<button class="btn2 small" onclick="campAct(' + c.id + ',&quot;pause&quot;)">Pause</button> ' +
-           '<button class="btn2 small" onclick="campAct(' + c.id + ',&quot;close&quot;)">Close and refund</button>';
+    btns = '<button class="btn2 small" data-camp="' + c.id + '" data-act="pause">Pause</button> ' +
+           '<button class="btn2 small" data-camp="' + c.id + '" data-act="close">Close and refund</button>';
   } else if (c.status === "paused") {
-    btns = '<button class="btn small" onclick="campAct(' + c.id + ',&quot;resume&quot;)">Resume</button> ' +
-           '<button class="btn2 small" onclick="campAct(' + c.id + ',&quot;close&quot;)">Close and refund</button>';
+    btns = '<button class="btn small" data-camp="' + c.id + '" data-act="resume">Resume</button> ' +
+           '<button class="btn2 small" data-camp="' + c.id + '" data-act="close">Close and refund</button>';
   }
   return '<div class="box"><h3>#' + c.id + ' ' + esc(c.title) + '</h3><div class="muted">' +
     esc(TYPE_NAMES[c.ad_type] || c.ad_type) + ' · ' + esc(c.target) + ' · ' + esc(c.countries) +
@@ -484,8 +451,8 @@ function campCard(c) {
 function wdCard(w) {
   const actions = w.status === "pending"
     ? '<input id="tx' + w.id + '" placeholder="Transaction hash" style="margin-top:8px">' +
-      '<button class="btn small" onclick="wdAct(' + w.id + ',&quot;paid&quot;)">Mark paid</button> ' +
-      '<button class="btn2 small" onclick="wdAct(' + w.id + ',&quot;reject&quot;)">Reject and refund</button>'
+      '<button class="btn small" data-wd="' + w.id + '" data-act="paid">Mark paid</button> ' +
+      '<button class="btn2 small" data-wd="' + w.id + '" data-act="reject">Reject and refund</button>'
     : "";
   return '<div class="box"><h3>#' + w.id + ' ' + esc(w.method) + '</h3><div class="muted">User ' +
     w.user_id + ' · Requested $' + fm(w.amount_micro) + ' · Fee $' + fm(w.fee_micro) +
@@ -501,21 +468,6 @@ async function loadAdmin() {
     : '<p class="muted" style="padding:0 16px">No withdrawals.</p>';
 }
 
-async function campAct(id, action) {
-  try {
-    await api("/api/admin/campaign", { id: id, action: action });
-    loadAdmin();
-  } catch (e) { alertMsg(e.message); }
-}
-
-async function wdAct(id, action) {
-  try {
-    const tx = action === "paid" ? $("tx" + id).value : "";
-    await api("/api/admin/withdrawal", { id: id, action: action, tx: tx });
-    loadAdmin();
-  } catch (e) { alertMsg(e.message); }
-}
-
 async function adminDeposit() {
   try {
     await api("/api/admin/deposit", {
@@ -527,17 +479,48 @@ async function adminDeposit() {
   } catch (e) { alertMsg(e.message); }
 }
 
-let adLeft = 5;
-const adTimer = setInterval(function () {
-  adLeft--;
-  $("ad-count").textContent = adLeft;
-  if (adLeft <= 0) {
-    clearInterval(adTimer);
-    $("ad-continue").disabled = false;
-    $("ad-continue").textContent = "Continue";
+document.addEventListener("click", async function (e) {
+  const t = e.target;
+
+  const mode = t.closest("[data-mode]");
+  if (mode) { setMode(mode.dataset.mode); return; }
+
+  const nav = t.closest("#nav [data-v]");
+  if (nav) { showView(nav.dataset.v); return; }
+
+  const go = t.closest("[data-go]");
+  if (go) { showView(go.dataset.go); return; }
+
+  const id = t.closest("#btn-code");
+  if (id) { return pubCode(); }
+  if (t.closest("#btn-verify")) { return pubVerify(); }
+  if (t.closest("#btn-rotate")) { return pubRotate(); }
+  if (t.closest("#btn-withdraw")) { return withdraw(); }
+  if (t.closest("#btn-campaign")) { return createCampaign(); }
+  if (t.closest("#btn-credit")) { return adminDeposit(); }
+
+  const camp = t.closest("[data-camp]");
+  if (camp) {
+    try {
+      await api("/api/admin/campaign", { id: Number(camp.dataset.camp), action: camp.dataset.act });
+      loadAdmin();
+    } catch (err) { alertMsg(err.message); }
+    return;
   }
-}, 1000);
-function closeAd() { $("ad-screen").classList.add("gone"); }
+
+  const wd = t.closest("[data-wd]");
+  if (wd) {
+    try {
+      const id = Number(wd.dataset.wd);
+      const tx = wd.dataset.act === "paid" ? $("tx" + id).value : "";
+      await api("/api/admin/withdrawal", { id: id, action: wd.dataset.act, tx: tx });
+      loadAdmin();
+    } catch (err) { alertMsg(err.message); }
+    return;
+  }
+});
+
+document.getElementById("c-type").addEventListener("change", showRate);
 
 loadMe()
   .then(function () { renderNav(); showView("dash"); })
@@ -983,7 +966,7 @@ async function adminRoute(request, url, db) {
   const p = url.pathname, m = request.method;
   if (m === "GET" && p === "/api/admin/overview") return adminOverview(db);
   if (m === "POST" && p === "/api/admin/campaign") return adminCampaign(await body(request), db);
-  if (m === "POST" && p === "/api/admin/deposit") return adminDeposit(await body(request), db);
+  if (m === "POST" && p === "/api/admin/deposit") return adminDepositRoute(await body(request), db);
   if (m === "POST" && p === "/api/admin/withdrawal") return adminWithdrawal(await body(request), db);
   return json({ error: "Not found" }, 404);
 }
@@ -1025,7 +1008,7 @@ async function adminCampaign(b, db) {
   return json({ ok: true });
 }
 
-async function adminDeposit(b, db) {
+async function adminDepositRoute(b, db) {
   const uid = Number(b.user_id);
   if (!Number.isInteger(uid)) throw new Problem("Invalid user ID.");
   const amount = toMicro(b.amount);

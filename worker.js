@@ -62,9 +62,12 @@ const PAGE = `<!DOCTYPE html>
   .nav button span { display: block; font-size: 20px; margin-bottom: 2px; }
   .nav button.on { color: #1a8fd6; font-weight: 700; }
   .hidden { display: none !important; }
+  #diag { display: none; background: #fee2e2; color: #7f1d1d; padding: 12px 16px; font-size: 13px; word-break: break-word; }
 </style>
 </head>
 <body>
+
+<div id="diag"></div>
 
 <div class="top">
   <span class="brand">Ads Network</span>
@@ -226,7 +229,18 @@ const PAGE = `<!DOCTYPE html>
 
 <nav class="nav" id="nav"></nav>
 
-<div id="ad-screen" class="hidden"></div>
+<script>
+window.addEventListener("error", function (e) {
+  var d = document.getElementById("diag");
+  d.style.display = "block";
+  d.textContent = "Page error: " + (e.message || "unknown") + " (line " + (e.lineno || "?") + ")";
+});
+window.addEventListener("unhandledrejection", function (e) {
+  var d = document.getElementById("diag");
+  d.style.display = "block";
+  d.textContent = "Request error: " + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
+});
+</script>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -527,8 +541,6 @@ function chCardAdmin(c) {
     c.members + ' members · Owner ' + c.owner + '<br>Status: <b>' + esc(c.status) + '</b>' +
     (c.reject_reason ? '<br>Reason: ' + esc(c.reject_reason) : '') + '</div>' + btns + '</div>';
 }
-
-wdCardPlaceholder = null;
 
 function wdCard(w) {
   const actions = w.status === "pending"
@@ -926,7 +938,7 @@ async function clickRoute(url, env) {
   if (!camp) return new Response("Not found.", { status: 404 });
   const dest = "https://t.me/" + camp.target.slice(1);
 
-  const pub = await db.prepare("SELECT id FROM publishers WHERE id=? AND verified=1").bind(Number(pid)).first();
+  const pub = await db.prepare("SELECT id, owner FROM publishers WHERE id=? AND verified=1").bind(Number(pid)).first();
   if (!pub || camp.status !== "active" || day < isoDaysAgo(7) || day > today()) {
     return Response.redirect(dest, 302);
   }
@@ -956,10 +968,7 @@ async function clickRoute(url, env) {
         stmts.push(db.prepare(
           "INSERT INTO ledger (user_id, amount_micro, kind, ref_key, available_at, created_at) " +
           "SELECT ?, ?, 'earning', ?, ?, ? WHERE changes()>0"
-        ).bind(
-          (await db.prepare("SELECT owner FROM publishers WHERE id=?").bind(pub.id).first()).owner,
-          pay, "click:" + camp.id + ":" + vkey + ":" + day, now() + HOLD_SECONDS, now()
-        ));
+        ).bind(pub.owner, pay, "click:" + camp.id + ":" + vkey + ":" + day, now() + HOLD_SECONDS, now()));
       }
       await db.batch(stmts);
     } else {

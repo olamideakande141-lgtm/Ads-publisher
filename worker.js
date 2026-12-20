@@ -6,76 +6,167 @@ const PAGE = `<!DOCTYPE html>
 <title>Ads Network</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  :root {
+    --bg: #070B16; --bg2: #10182A; --card: #131E33;
+    --blue: #168BFF; --cyan: #00C8FF; --purple: #873DFF; --gold: #D4AF37;
+    --white: #FFFFFF; --muted: #AAB7CE;
+    --ok: #22C55E; --warn: #F59E0B; --err: #EF4444;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Roboto, system-ui, -apple-system, sans-serif; background: #eef3fb;
-    color: #0f172a; padding-bottom: 84px; }
-  .top { background: #1ea7e8; color: #fff; padding: 14px 16px; display: flex;
-    justify-content: space-between; align-items: center; }
-  .top .brand { font-size: 18px; font-weight: 800; }
-  .top .hi { font-size: 13px; opacity: .9; margin-right: 8px; }
-  .top .adm { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 999px;
-    padding: 6px 12px; font-size: 12px; font-weight: 700; }
-  .modes { display: flex; gap: 8px; padding: 12px 16px; background: #1ea7e8; }
-  .mode { flex: 1; border: 0; border-radius: 999px; padding: 10px; font-weight: 700; font-size: 14px;
-    background: rgba(255,255,255,.2); color: #fff; }
-  .mode.on { background: #fff; color: #1a8fd6; }
-  .hero { background: linear-gradient(160deg, #0b2d52, #050d1f); color: #fff; border-radius: 28px;
-    padding: 22px; margin: 16px; box-shadow: 0 10px 30px rgba(5,13,31,.35); }
-  .badge { display: inline-block; border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
-    padding: 6px 12px; font-size: 11px; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; }
-  .hero h1 { font-size: 30px; line-height: 1.1; margin: 16px 0 8px; }
-  .hero p { font-size: 14px; line-height: 1.5; opacity: .7; margin: 0; }
-  .cta { width: 100%; background: #fff; color: #1a8fd6; border: 0; border-radius: 999px; padding: 15px;
-    font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin-top: 18px; }
-  .box { background: #fff; border-radius: 22px; padding: 18px; margin: 0 16px 12px;
-    box-shadow: 0 6px 18px rgba(15,40,80,.08); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px 12px; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0; font-family: Roboto, system-ui, -apple-system, sans-serif;
+    color: var(--white); padding-bottom: 92px; min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(135,61,255,.22), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(0,200,255,.18), transparent 40%),
+      var(--bg);
+  }
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px; background: rgba(16,24,42,.85);
+    border-bottom: 1px solid rgba(0,200,255,.35);
+    box-shadow: 0 6px 24px rgba(0,200,255,.12);
+    position: sticky; top: 0; z-index: 5;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+  .coin {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff3b0, var(--gold) 60%, #8a6d12);
+    box-shadow: 0 0 14px rgba(212,175,55,.6);
+    display: flex; align-items: center; justify-content: center; color: #1a1305; font-weight: 900; font-size: 14px;
+  }
+  .hi { font-size: 12px; color: var(--muted); margin-right: 8px; }
+  .adm {
+    background: linear-gradient(90deg, var(--gold), #f3d56b); color: #1a1305; border: 0;
+    border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800;
+  }
+  .modes { display: flex; gap: 8px; padding: 14px 16px; }
+  .mode {
+    flex: 1; border-radius: 999px; padding: 11px; font-weight: 700; font-size: 14px;
+    background: transparent; color: var(--muted); border: 1px solid rgba(22,139,255,.35);
+  }
+  .mode.on {
+    background: linear-gradient(90deg, var(--blue), var(--purple)); color: var(--white);
+    border-color: transparent; box-shadow: 0 0 18px rgba(22,139,255,.45);
+  }
+  .hero {
+    position: relative; overflow: hidden; border-radius: 28px; padding: 24px; margin: 14px 16px;
+    background: linear-gradient(160deg, #0b1f3f, #070B16 70%);
+    border: 1px solid rgba(0,200,255,.45);
+    box-shadow: 0 0 30px rgba(22,139,255,.25), inset 0 0 40px rgba(135,61,255,.12);
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,.35), transparent 65%); pointer-events: none;
+  }
+  .badge {
+    display: inline-block; border: 1px solid rgba(0,200,255,.5); border-radius: 999px;
+    padding: 6px 12px; font-size: 11px; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; color: var(--cyan);
+  }
+  .hero h1 { font-size: 28px; line-height: 1.15; margin: 16px 0 8px; }
+  .hero p { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 0; }
+  .cta {
+    width: 100%; margin-top: 18px; border: 0; border-radius: 999px; padding: 15px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan)); color: var(--white);
+    font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+    box-shadow: 0 0 22px rgba(0,200,255,.45);
+  }
+  .box {
+    background: linear-gradient(160deg, rgba(19,30,51,.95), rgba(16,24,42,.95));
+    border: 1px solid rgba(22,139,255,.28); border-radius: 22px; padding: 18px; margin: 0 16px 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 16px rgba(22,139,255,.08);
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px 14px; }
   .grid .box { margin: 0; }
-  .ico { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 20px; background: #e8f8f0; margin-bottom: 12px; }
-  .ico.blue { background: #e8f2ff; }
-  .ico.orange { background: #fff4e5; }
-  .ico.purple { background: #f1ecff; }
-  .label { font-size: 13px; color: #64748b; }
-  .val { font-size: 26px; font-weight: 800; margin-top: 4px; }
-  .sub { font-size: 12px; color: #64748b; margin-top: 6px; }
-  .warn { background: #fff8e1; border: 1px solid #f5d77a; border-radius: 18px; padding: 16px; margin: 0 16px 12px; }
-  .warn b { color: #7a4a00; }
-  .warn p { margin: 4px 0 10px; font-size: 13px; color: #7a4a00; }
-  .sec { padding: 0 16px 8px; font-size: 18px; font-weight: 800; margin: 8px 0 4px; }
+  .ico {
+    width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: rgba(0,200,255,.12); border: 1px solid rgba(0,200,255,.35); margin-bottom: 12px;
+  }
+  .ico.purple { background: rgba(135,61,255,.15); border-color: rgba(135,61,255,.45); }
+  .ico.gold { background: rgba(212,175,55,.15); border-color: rgba(212,175,55,.5); }
+  .ico.green { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); }
+  .label { font-size: 13px; color: var(--muted); }
+  .val { font-size: 28px; font-weight: 800; margin-top: 4px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .warn {
+    background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.5); border-radius: 18px;
+    padding: 16px; margin: 0 16px 14px;
+  }
+  .warn b { color: var(--warn); }
+  .warn p { margin: 4px 0 10px; font-size: 13px; color: #fcd58a; }
+  .sec { padding: 4px 16px 10px; font-size: 17px; font-weight: 800; margin: 8px 0 2px; }
   .box h3 { margin: 0 0 6px; font-size: 16px; }
-  label { display: block; font-size: 13px; color: #475569; margin: 10px 0 4px; }
-  input, select, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #d5dfee;
-    background: #f8fbff; color: #0f172a; font-size: 15px; font-family: inherit; }
-  .btn { width: 100%; background: #1a8fd6; color: #fff; border: 0; border-radius: 14px; padding: 14px;
-    font-weight: 700; font-size: 15px; margin-top: 12px; }
-  .btn2 { width: 100%; background: #eef3fb; color: #0f172a; border: 0; border-radius: 14px; padding: 12px;
-    font-weight: 700; font-size: 14px; margin-top: 8px; }
-  .small { padding: 8px 12px; width: auto; margin-top: 8px; }
-  .ok { color: #16a34a; font-weight: 700; }
-  .muted { font-size: 13px; color: #64748b; }
-  code { word-break: break-all; background: #eef3fb; padding: 3px 6px; border-radius: 6px; font-size: 13px; display: inline-block; }
-  .addr { background: #f8fbff; border: 1px solid #d5dfee; border-radius: 12px; padding: 12px; margin: 6px 0 12px; word-break: break-all; font-size: 13px; }
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff;
-    border-top: 1px solid #e2e8f0; padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .nav button { flex: 1; border: 0; background: none; padding: 10px 4px 12px; font-size: 12px; color: #64748b; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  input, select, textarea {
+    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(22,139,255,.35);
+    background: #0a1222; color: var(--white); font-size: 15px; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,200,255,.35); }
+  .btn {
+    width: 100%; border: 0; border-radius: 14px; padding: 14px; margin-top: 12px;
+    background: linear-gradient(90deg, var(--blue), var(--purple)); color: var(--white);
+    font-weight: 700; font-size: 15px; box-shadow: 0 0 16px rgba(22,139,255,.35);
+  }
+  .btn2 {
+    width: 100%; border: 1px solid rgba(0,200,255,.4); border-radius: 14px; padding: 12px; margin-top: 8px;
+    background: transparent; color: var(--white); font-weight: 700; font-size: 14px;
+  }
+  .small { width: auto; padding: 9px 14px; margin-top: 8px; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .bad { color: var(--err); font-weight: 700; }
+  .muted { font-size: 13px; color: var(--muted); }
+  code {
+    word-break: break-all; background: rgba(0,200,255,.1); border: 1px solid rgba(0,200,255,.3);
+    color: var(--cyan); padding: 3px 7px; border-radius: 8px; font-size: 13px; display: inline-block;
+  }
+  .addr {
+    background: #0a1222; border: 1px solid rgba(212,175,55,.4); border-radius: 12px;
+    padding: 12px; margin: 6px 0 14px; word-break: break-all; font-size: 13px; color: #f3e3a6;
+  }
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0; display: flex;
+    background: rgba(16,24,42,.95); border-top: 1px solid rgba(0,200,255,.35);
+    box-shadow: 0 -6px 24px rgba(0,200,255,.12);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav button { flex: 1; border: 0; background: none; padding: 10px 4px 12px; font-size: 12px; color: var(--muted); }
   .nav button span { display: block; font-size: 20px; margin-bottom: 2px; }
-  .nav button.on { color: #1a8fd6; font-weight: 700; }
+  .nav button.on { color: var(--cyan); font-weight: 700; text-shadow: 0 0 10px rgba(0,200,255,.6); }
   .hidden { display: none !important; }
-  #diag { display: none; background: #fee2e2; color: #7f1d1d; padding: 12px 16px; font-size: 13px; word-break: break-word; }
+  #diag { display: none; background: rgba(239,68,68,.15); border: 1px solid var(--err); color: #fecaca; padding: 12px 16px; margin: 12px 16px; border-radius: 14px; font-size: 13px; word-break: break-word; }
+  #ad-screen {
+    position: fixed; inset: 0; z-index: 99; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  #ad-screen.gone { display: none; }
+  .ad-box { width: 100%; max-width: 360px; text-align: center; }
+  .ad-tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .ad-visual {
+    height: 200px; border-radius: 22px; padding: 20px; box-sizing: border-box;
+    background: linear-gradient(160deg, #0b1f3f, var(--purple));
+    border: 1px solid rgba(0,200,255,.5); box-shadow: 0 0 30px rgba(0,200,255,.3);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ad-title { font-size: 22px; font-weight: 800; }
+  .ad-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .ad-logo { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; color: var(--gold); }
 </style>
 </head>
 <body>
 
+<div id="ad-screen" class="hidden"></div>
+
 <div id="diag"></div>
 
 <div class="top">
-  <span class="brand">Ads Network</span>
+  <span class="brand"><span class="coin">A</span><span>Ads Network</span></span>
   <span>
     <span class="hi" id="hi"></span>
     <button class="adm hidden" id="admin-btn" data-go="admin">Admin</button>
   </span>
 </div>
+
 <div class="modes">
   <button class="mode on" data-mode="publisher">Publisher</button>
   <button class="mode" data-mode="advertiser">Advertiser</button>
@@ -112,7 +203,7 @@ const PAGE = `<!DOCTYPE html>
 
 <section id="v-withdraw" class="view hidden">
   <div class="box">
-    <div class="ico">💵</div>
+    <div class="ico gold">💵</div>
     <div class="label">Available balance</div>
     <div class="val" id="w-avail">--</div>
     <div class="sub" id="w-pend"></div>
@@ -343,14 +434,14 @@ async function loadDash() {
       '<h1>Grow, monetize, withdraw.</h1>' +
       '<p>Your bots, channels, earnings, and withdrawals in one place.</p>' +
       '<button class="cta" data-go="monetize">Monetize more</button></div>';
-    html += '<div class="box"><div class="ico">💵</div><div class="label">Available balance</div>' +
+    html += '<div class="box"><div class="ico gold">💵</div><div class="label">Available balance</div>' +
       '<div class="val">$' + fm(ME.available_micro) + '</div>' +
       '<div class="sub">' + (ME.pending_micro > 0 ? 'Pending $' + fm(ME.pending_micro) + ' (locked ' + ME.hold_days + ' days)' : 'Ready to withdraw') + '</div></div>';
     html += '<div class="grid">' +
-      stat("ico blue", "📺", "Monetized bots", s.publisher_bots) +
+      stat("ico", "📺", "Monetized bots", s.publisher_bots) +
       stat("ico purple", "👁", "Views served", s.publisher_views) +
-      stat("ico orange", "⏱", "Lifetime withdrawn", "$" + fm(s.lifetime_withdrawn_micro)) +
-      stat("ico", "⏳", "Pending", "$" + fm(ME.pending_micro)) +
+      stat("ico gold", "⏱", "Lifetime withdrawn", "$" + fm(s.lifetime_withdrawn_micro)) +
+      stat("ico green", "⏳", "Pending", "$" + fm(ME.pending_micro)) +
       '</div>';
   } else {
     html += '<div class="hero"><span class="badge">Advertiser command center</span>' +
@@ -362,14 +453,14 @@ async function loadDash() {
         '<p>Deposit funds to keep campaigns running.</p>' +
         '<button class="btn small" data-go="deposit">Deposit</button></div>';
     }
-    html += '<div class="box"><div class="ico blue">💼</div><div class="label">Ad balance</div>' +
+    html += '<div class="box"><div class="ico gold">💼</div><div class="label">Ad balance</div>' +
       '<div class="val">$' + fm(ME.available_micro) + '</div>' +
       '<div class="sub">Available for campaign spend</div></div>';
     html += '<div class="grid">' +
-      stat("ico blue", "⚡", "Total campaigns", s.campaigns) +
+      stat("ico", "⚡", "Total campaigns", s.campaigns) +
       stat("ico purple", "👁", "Total views", s.advertiser_views) +
-      stat("ico orange", "📈", "Total spent", "$" + fm(s.advertiser_spent_micro)) +
-      stat("ico", "🛡", "Trust level", "New") +
+      stat("ico gold", "📈", "Total spent", "$" + fm(s.advertiser_spent_micro)) +
+      stat("ico green", "🛡", "Trust level", "New") +
       '</div>';
     const list = await api("/api/campaigns/mine");
     html += '<div class="sec">My campaigns</div>';
@@ -434,7 +525,7 @@ async function loadChannels() {
   $("ch-list").innerHTML = list.length ? list.map(function (c) {
     let st;
     if (c.status === "approved") st = '<span class="ok">Approved</span>';
-    else if (c.status === "rejected") st = '<b>Rejected</b>: ' + esc(c.reject_reason);
+    else if (c.status === "rejected") st = '<span class="bad">Rejected</span>: ' + esc(c.reject_reason);
     else if (c.status === "unverified") st = 'Not verified yet. Code: <code>' + esc(c.verify_code) + '</code>';
     else st = 'Waiting for admin review';
     return '<div class="box"><h3>' + esc(c.chat) + '</h3><div class="muted">' + esc(c.title) +

@@ -6,319 +6,155 @@ const PAGE = `<!DOCTYPE html>
 <title>Ads Network</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root {
-    --bg: #070B16; --bg2: #10182A; --card: #131E33;
-    --blue: #168BFF; --cyan: #00C8FF; --purple: #873DFF; --gold: #D4AF37;
-    --white: #FFFFFF; --muted: #AAB7CE;
-    --ok: #22C55E; --warn: #F59E0B; --err: #EF4444;
-  }
   * { box-sizing: border-box; }
-  html, body { background: var(--bg); }
-  body {
-    margin: 0; font-family: Roboto, system-ui, -apple-system, sans-serif;
-    color: var(--white); padding-bottom: 92px; min-height: 100vh;
-    background:
-      radial-gradient(circle at 15% 0%, rgba(135,61,255,.22), transparent 40%),
-      radial-gradient(circle at 90% 10%, rgba(0,200,255,.18), transparent 40%),
-      var(--bg);
-  }
-  .top {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 16px; background: rgba(16,24,42,.85);
-    border-bottom: 1px solid rgba(0,200,255,.35);
-    box-shadow: 0 6px 24px rgba(0,200,255,.12);
-    position: sticky; top: 0; z-index: 5;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
-  .coin {
-    width: 30px; height: 30px; border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #fff3b0, var(--gold) 60%, #8a6d12);
-    box-shadow: 0 0 14px rgba(212,175,55,.6);
-    display: flex; align-items: center; justify-content: center; color: #1a1305; font-weight: 900; font-size: 14px;
-  }
-  .hi { font-size: 12px; color: var(--muted); margin-right: 8px; }
-  .adm {
-    background: linear-gradient(90deg, var(--gold), #f3d56b); color: #1a1305; border: 0;
-    border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800;
-  }
-  .modes { display: flex; gap: 8px; padding: 14px 16px; }
-  .mode {
-    flex: 1; border-radius: 999px; padding: 11px; font-weight: 700; font-size: 14px;
-    background: transparent; color: var(--muted); border: 1px solid rgba(22,139,255,.35);
-  }
-  .mode.on {
-    background: linear-gradient(90deg, var(--blue), var(--purple)); color: var(--white);
-    border-color: transparent; box-shadow: 0 0 18px rgba(22,139,255,.45);
-  }
-  .hero {
-    position: relative; overflow: hidden; border-radius: 28px; padding: 24px; margin: 14px 16px;
-    background: linear-gradient(160deg, #0b1f3f, #070B16 70%);
-    border: 1px solid rgba(0,200,255,.45);
-    box-shadow: 0 0 30px rgba(22,139,255,.25), inset 0 0 40px rgba(135,61,255,.12);
-  }
-  .hero::after {
-    content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(212,175,55,.35), transparent 65%); pointer-events: none;
-  }
-  .badge {
-    display: inline-block; border: 1px solid rgba(0,200,255,.5); border-radius: 999px;
-    padding: 6px 12px; font-size: 11px; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; color: var(--cyan);
-  }
-  .hero h1 { font-size: 28px; line-height: 1.15; margin: 16px 0 8px; }
-  .hero p { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 0; }
-  .cta {
-    width: 100%; margin-top: 18px; border: 0; border-radius: 999px; padding: 15px;
-    background: linear-gradient(90deg, var(--blue), var(--cyan)); color: var(--white);
-    font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
-    box-shadow: 0 0 22px rgba(0,200,255,.45);
-  }
-  .box {
-    background: linear-gradient(160deg, rgba(19,30,51,.95), rgba(16,24,42,.95));
-    border: 1px solid rgba(22,139,255,.28); border-radius: 22px; padding: 18px; margin: 0 16px 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 16px rgba(22,139,255,.08);
-  }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px 14px; }
-  .grid .box { margin: 0; }
-  .ico {
-    width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
-    font-size: 20px; background: rgba(0,200,255,.12); border: 1px solid rgba(0,200,255,.35); margin-bottom: 12px;
-  }
-  .ico.purple { background: rgba(135,61,255,.15); border-color: rgba(135,61,255,.45); }
-  .ico.gold { background: rgba(212,175,55,.15); border-color: rgba(212,175,55,.5); }
-  .ico.green { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); }
-  .label { font-size: 13px; color: var(--muted); }
-  .val { font-size: 28px; font-weight: 800; margin-top: 4px; }
-  .sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .warn {
-    background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.5); border-radius: 18px;
-    padding: 16px; margin: 0 16px 14px;
-  }
-  .warn b { color: var(--warn); }
-  .warn p { margin: 4px 0 10px; font-size: 13px; color: #fcd58a; }
-  .sec { padding: 4px 16px 10px; font-size: 17px; font-weight: 800; margin: 8px 0 2px; }
-  .box h3 { margin: 0 0 6px; font-size: 16px; }
-  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
-  input, select, textarea {
-    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(22,139,255,.35);
-    background: #0a1222; color: var(--white); font-size: 15px; font-family: inherit;
-  }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,200,255,.35); }
-  .btn {
-    width: 100%; border: 0; border-radius: 14px; padding: 14px; margin-top: 12px;
-    background: linear-gradient(90deg, var(--blue), var(--purple)); color: var(--white);
-    font-weight: 700; font-size: 15px; box-shadow: 0 0 16px rgba(22,139,255,.35);
-  }
-  .btn2 {
-    width: 100%; border: 1px solid rgba(0,200,255,.4); border-radius: 14px; padding: 12px; margin-top: 8px;
-    background: transparent; color: var(--white); font-weight: 700; font-size: 14px;
-  }
-  .small { width: auto; padding: 9px 14px; margin-top: 8px; }
-  .ok { color: var(--ok); font-weight: 700; }
-  .bad { color: var(--err); font-weight: 700; }
-  .muted { font-size: 13px; color: var(--muted); }
-  code {
-    word-break: break-all; background: rgba(0,200,255,.1); border: 1px solid rgba(0,200,255,.3);
-    color: var(--cyan); padding: 3px 7px; border-radius: 8px; font-size: 13px; display: inline-block;
-  }
-  .addr {
-    background: #0a1222; border: 1px solid rgba(212,175,55,.4); border-radius: 12px;
-    padding: 12px; margin: 6px 0 14px; word-break: break-all; font-size: 13px; color: #f3e3a6;
-  }
-  .nav {
-    position: fixed; bottom: 0; left: 0; right: 0; display: flex;
-    background: rgba(16,24,42,.95); border-top: 1px solid rgba(0,200,255,.35);
-    box-shadow: 0 -6px 24px rgba(0,200,255,.12);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .nav button { flex: 1; border: 0; background: none; padding: 10px 4px 12px; font-size: 12px; color: var(--muted); }
-  .nav button span { display: block; font-size: 20px; margin-bottom: 2px; }
-  .nav button.on { color: var(--cyan); font-weight: 700; text-shadow: 0 0 10px rgba(0,200,255,.6); }
+  body { margin: 0; font-family: Roboto, system-ui, -apple-system, sans-serif; color: #fff; min-height: 100vh;
+    background: radial-gradient(circle at 15% 0%, rgba(135,61,255,.22), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(0,200,255,.16), transparent 40%), #070B16; padding-bottom: 30px; }
+  button { cursor: pointer; -webkit-tap-highlight-color: rgba(0,200,255,.25); }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: rgba(16,24,42,.92); border-bottom: 1px solid rgba(0,200,255,.3); }
+  .ham { width: 42px; height: 42px; border-radius: 14px; border: 1px solid rgba(0,200,255,.45);
+    background: rgba(0,200,255,.08); color: #00C8FF; font-size: 20px; }
+  .ttl { font-size: 18px; font-weight: 800; flex: 1; }
+  .hi { font-size: 12px; color: #AAB7CE; }
+  .drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 80%; max-width: 320px; z-index: 30; padding: 18px;
+    display: flex; flex-direction: column; background: linear-gradient(180deg, #0a2a4d, #0b1f3f 55%, #070B16);
+    border-right: 1px solid rgba(0,200,255,.4); transform: translateX(-105%); transition: transform .25s; }
+  .drawer.open { transform: none; }
+  .dbg { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .dbg.open { opacity: 1; pointer-events: auto; }
+  .dcard { display: flex; gap: 12px; align-items: center; padding: 14px; margin-bottom: 18px; border-radius: 20px;
+    border: 1px solid rgba(0,200,255,.35); background: rgba(255,255,255,.05); }
+  .dlogo { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: linear-gradient(135deg, #168BFF, #00C8FF); box-shadow: 0 0 18px rgba(0,200,255,.5); }
+  .dtitle { font-weight: 800; font-size: 17px; }
+  .dsub { font-size: 11px; letter-spacing: .14em; color: #00C8FF; }
+  .ditem { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; margin-bottom: 6px; border: 0;
+    border-radius: 16px; background: transparent; color: #fff; font-size: 15px; font-weight: 600; text-align: left; }
+  .ditem.on { background: #fff; color: #0b5fb8; }
+  .dico { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.12); }
+  .ditem.on .dico { background: #e8f2ff; }
+  .dswitch { margin-top: auto; width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(0,200,255,.4);
+    background: rgba(255,255,255,.08); color: #fff; font-weight: 700; font-size: 14px; }
+  .hero { margin: 14px 16px; padding: 22px; border-radius: 26px; border: 1px solid rgba(0,200,255,.45);
+    background: linear-gradient(160deg, #0b1f3f, #070B16 70%); box-shadow: 0 0 30px rgba(22,139,255,.25); }
+  .badge-t { display: inline-block; border: 1px solid rgba(0,200,255,.5); border-radius: 999px; padding: 6px 12px;
+    font-size: 11px; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; color: #00C8FF; }
+  .hero h1 { font-size: 26px; line-height: 1.15; margin: 14px 0 8px; }
+  .hero p { font-size: 14px; color: #AAB7CE; margin: 0; line-height: 1.5; }
+  .card { margin: 0 16px 12px; padding: 16px; border-radius: 22px; background: linear-gradient(160deg, rgba(19,30,51,.95), rgba(16,24,42,.95));
+    border: 1px solid rgba(22,139,255,.28); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .row { display: flex; gap: 12px; margin: 0 16px 12px; }
+  .tile { flex: 1; padding: 14px; border-radius: 18px; background: rgba(19,30,51,.95); border: 1px solid rgba(22,139,255,.28); }
+  .tile b { display: block; font-size: 22px; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px 12px; }
+  .grid2 .card { margin: 0; }
+  .ico { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; background: rgba(0,200,255,.12); border: 1px solid rgba(0,200,255,.35); margin-bottom: 10px; }
+  .gold { background: rgba(212,175,55,.15); border-color: rgba(212,175,55,.5); }
+  .purple { background: rgba(135,61,255,.15); border-color: rgba(135,61,255,.45); }
+  .green { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); }
+  .label { font-size: 13px; color: #AAB7CE; }
+  .val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+  .sub, .muted { font-size: 13px; color: #AAB7CE; }
+  .sec { margin: 16px 16px 8px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #AAB7CE; font-weight: 700; }
+  .search { display: flex; gap: 10px; margin: 0 16px 14px; }
+  .search input { flex: 1; }
+  .search select { width: 120px; }
+  .acard { display: flex; align-items: center; gap: 12px; margin: 0 16px 10px; padding: 14px; border-radius: 20px;
+    background: rgba(19,30,51,.95); border: 1px solid rgba(22,139,255,.28); }
+  .aico { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: rgba(0,200,255,.12); border: 1px solid rgba(0,200,255,.35); flex-shrink: 0; }
+  .ainfo { flex: 1; min-width: 0; }
+  .atitle { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .asub { font-size: 12px; color: #00C8FF; margin-top: 2px; }
+  .ameta { font-size: 12px; color: #AAB7CE; margin-top: 4px; }
+  .pill { font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+  .p-ok { background: rgba(34,197,94,.16); color: #4ade80; }
+  .p-warn { background: rgba(245,158,11,.16); color: #fbbf24; }
+  .p-bad { background: rgba(239,68,68,.16); color: #f87171; }
+  .p-muted { background: rgba(170,183,206,.14); color: #AAB7CE; }
+  .btn { width: 100%; border: 0; border-radius: 16px; padding: 14px; margin-top: 10px; color: #fff; font-weight: 700; font-size: 15px;
+    background: linear-gradient(90deg, #168BFF, #873DFF); box-shadow: 0 0 16px rgba(22,139,255,.35); }
+  .btn.cyan { background: linear-gradient(90deg, #168BFF, #00C8FF); }
+  .btn.ghost { background: transparent; border: 1px solid rgba(0,200,255,.4); }
+  .btn.sm { width: auto; display: inline-block; padding: 9px 14px; font-size: 13px; margin-top: 6px; }
+  .cta { width: 100%; margin-top: 16px; border: 0; border-radius: 999px; padding: 15px; color: #fff; font-weight: 800;
+    font-size: 14px; letter-spacing: .06em; text-transform: uppercase; background: linear-gradient(90deg, #168BFF, #00C8FF); }
+  .plus { width: 46px; height: 46px; border: 0; border-radius: 16px; color: #fff; font-size: 26px; font-weight: 700;
+    background: linear-gradient(135deg, #168BFF, #873DFF); box-shadow: 0 0 18px rgba(22,139,255,.5); }
+  label { display: block; font-size: 13px; color: #AAB7CE; margin: 12px 0 6px; }
+  input, select, textarea { width: 100%; padding: 12px; border-radius: 14px; border: 1px solid rgba(22,139,255,.35);
+    background: #0a1222; color: #fff; font-size: 15px; font-family: inherit; }
+  .box-read { padding: 12px; border-radius: 14px; border: 1px solid rgba(22,139,255,.3); background: #0a1222; color: #00C8FF;
+    font-family: monospace; font-size: 14px; }
+  code { display: inline-block; word-break: break-all; padding: 4px 8px; border-radius: 8px; color: #00C8FF;
+    background: rgba(0,200,255,.1); border: 1px solid rgba(0,200,255,.3); }
+  .addr { padding: 12px; margin: 6px 0 12px; border-radius: 14px; word-break: break-all; font-size: 13px; color: #f3e3a6;
+    background: #0a1222; border: 1px solid rgba(212,175,55,.4); }
+  .ok { color: #4ade80; font-weight: 700; }
+  .bad { color: #f87171; font-weight: 700; }
+  .seg { display: flex; background: rgba(255,255,255,.06); border-radius: 999px; padding: 4px; margin-top: 6px; }
+  .seg button { flex: 1; border: 0; border-radius: 999px; padding: 10px; background: transparent; color: #AAB7CE; font-weight: 700; font-size: 14px; }
+  .seg button.on { background: #fff; color: #0b5fb8; }
+  .slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+  .slot { padding: 10px 0; border-radius: 12px; border: 1px solid rgba(22,139,255,.3); background: transparent; color: #AAB7CE; font-size: 13px; font-weight: 700; }
+  .slot.on { background: linear-gradient(90deg, #168BFF, #00C8FF); color: #fff; border-color: transparent; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switch { width: 54px; height: 30px; border-radius: 999px; border: 0; background: rgba(255,255,255,.15); position: relative; flex-shrink: 0; }
+  .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch.on { background: #22C55E; }
+  .switch.on::after { left: 28px; }
+  .region { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px; margin-top: 8px;
+    border-radius: 18px; border: 1px solid rgba(22,139,255,.25); background: rgba(255,255,255,.03); color: #fff; text-align: left; }
+  .region.on { border-color: #00C8FF; background: rgba(0,200,255,.1); }
+  .region small { display: block; font-size: 11px; color: #AAB7CE; margin-top: 4px; letter-spacing: .04em; }
+  .region .tick { color: #00C8FF; font-size: 18px; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; }
+  .tabs button { flex-shrink: 0; border: 1px solid rgba(22,139,255,.35); border-radius: 999px; padding: 9px 14px;
+    background: transparent; color: #AAB7CE; font-weight: 700; font-size: 13px; }
+  .tabs button.on { background: linear-gradient(90deg, #168BFF, #873DFF); color: #fff; border-color: transparent; }
+  .warn { margin: 0 16px 12px; padding: 16px; border-radius: 18px; background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.5); }
+  .warn b { color: #fbbf24; }
+  .sbg { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .sbg.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; padding: 20px 16px 28px; border-radius: 28px 28px 0 0;
+    background: #10182A; border-top: 1px solid rgba(0,200,255,.4); transform: translateY(105%); transition: transform .25s; }
+  .sheet.open { transform: none; }
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .opt { border: 1px solid rgba(22,139,255,.3); border-radius: 18px; padding: 14px 8px; background: rgba(19,30,51,.95); color: #fff; text-align: center; }
+  .opt .oi { font-size: 26px; margin-bottom: 6px; }
+  .opt b { display: block; font-size: 14px; }
+  .opt small { display: block; font-size: 11px; color: #AAB7CE; margin-top: 6px; line-height: 1.3; }
   .hidden { display: none !important; }
-  #diag { display: none; background: rgba(239,68,68,.15); border: 1px solid var(--err); color: #fecaca; padding: 12px 16px; margin: 12px 16px; border-radius: 14px; font-size: 13px; word-break: break-word; }
-  #ad-screen {
-    position: fixed; inset: 0; z-index: 99; background: var(--bg);
-    display: flex; align-items: center; justify-content: center; padding: 20px;
-  }
-  #ad-screen.gone { display: none; }
-  .ad-box { width: 100%; max-width: 360px; text-align: center; }
-  .ad-tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-  .ad-visual {
-    height: 200px; border-radius: 22px; padding: 20px; box-sizing: border-box;
-    background: linear-gradient(160deg, #0b1f3f, var(--purple));
-    border: 1px solid rgba(0,200,255,.5); box-shadow: 0 0 30px rgba(0,200,255,.3);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-  }
-  .ad-title { font-size: 22px; font-weight: 800; }
-  .ad-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
-  .ad-logo { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; color: var(--gold); }
+  #diag { display: none; margin: 12px 16px; padding: 12px; border-radius: 14px; background: rgba(239,68,68,.15); border: 1px solid #EF4444; color: #fecaca; font-size: 13px; word-break: break-word; }
 </style>
 </head>
 <body>
-
-<div id="ad-screen" class="hidden"></div>
-
 <div id="diag"></div>
 
-<div class="top">
-  <span class="brand"><span class="coin">A</span><span>Ads Network</span></span>
-  <span>
-    <span class="hi" id="hi"></span>
-    <button class="adm hidden" id="admin-btn" data-go="admin">Admin</button>
-  </span>
-</div>
+<header class="top">
+  <button class="ham" onclick="openMenu()">&#9776;</button>
+  <div class="ttl" id="ttl">Ads Network</div>
+  <div class="hi" id="hi"></div>
+</header>
 
-<div class="modes">
-  <button class="mode on" data-mode="publisher">Publisher</button>
-  <button class="mode" data-mode="advertiser">Advertiser</button>
-</div>
-
-<section id="v-dash" class="view"></section>
-
-<section id="v-monetize" class="view hidden">
-  <div class="box">
-    <h3>Add your bot</h3>
-    <p class="muted">Publishers earn for every verified view. Put the verification code in your bot's About text, then tap Verify.</p>
-    <label>Your bot username</label>
-    <input id="p-bot" placeholder="@yourbot">
-    <button class="btn" id="btn-code">Get verification code</button>
-    <button class="btn2" id="btn-verify">Verify</button>
-    <button class="btn2" id="btn-rotate">New SDK key</button>
-    <div id="p-msg" class="muted" style="margin-top:10px"></div>
+<div class="dbg" id="dbg" onclick="closeMenu()"></div>
+<aside class="drawer" id="drawer">
+  <div class="dcard">
+    <div class="dlogo">A</div>
+    <div><div class="dtitle" id="d-title">Publisher</div><div class="dsub">DASHBOARD</div></div>
   </div>
-  <div class="sec">Your bots</div>
-  <div id="p-list"></div>
+  <div id="d-items"></div>
+  <button class="dswitch" onclick="switchMode()" id="d-switch">Switch to Advertiser</button>
+</aside>
 
-  <div class="box">
-    <h3>Register a channel</h3>
-    <p class="muted">Channels need at least 200 members. Add the bot as an administrator of your channel first. The member count is what Telegram reports and does not prove that every subscriber is genuine.</p>
-    <label>Channel username</label>
-    <input id="ch-name" placeholder="@yourchannel">
-    <button class="btn" id="btn-chcode">Get verification code</button>
-    <button class="btn2" id="btn-chverify">Verify and submit</button>
-    <div id="ch-msg" class="muted" style="margin-top:10px"></div>
-  </div>
-  <div class="sec">Your channels</div>
-  <div id="ch-list"></div>
-</section>
+<main id="main"></main>
 
-<section id="v-withdraw" class="view hidden">
-  <div class="box">
-    <div class="ico gold">💵</div>
-    <div class="label">Available balance</div>
-    <div class="val" id="w-avail">--</div>
-    <div class="sub" id="w-pend"></div>
-  </div>
-  <div class="box">
-    <h3>Request withdrawal</h3>
-    <label>Amount (USDT, minimum 10)</label>
-    <input id="w-amount" type="number" step="0.01">
-    <label>Method</label>
-    <select id="w-method">
-      <option value="usdt_bep20">USDT (BEP20), no fee</option>
-      <option value="btc">Bitcoin, 2 USDT fee</option>
-    </select>
-    <label>Wallet address</label>
-    <input id="w-address">
-    <button class="btn" id="btn-withdraw">Request withdrawal</button>
-    <p class="muted">Withdrawals are reviewed by an admin before payment.</p>
-  </div>
-  <div class="sec">History</div>
-  <div id="w-list"></div>
-</section>
-
-<section id="v-create" class="view hidden">
-  <div class="box">
-    <h3>New campaign</h3>
-    <label>Type</label>
-    <select id="c-type">
-      <option value="view">Views</option>
-      <option value="channel_join">Channel subscribers</option>
-      <option value="bot_start">Bot start</option>
-    </select>
-    <p class="muted" id="c-rate"></p>
-    <label>Target (@username)</label>
-    <input id="c-target" placeholder="@yourbot or @yourchannel">
-    <label>Title</label>
-    <input id="c-title" maxlength="100">
-    <label>Text</label>
-    <textarea id="c-body" rows="3" maxlength="300"></textarea>
-    <label>Image URL (https, optional)</label>
-    <input id="c-image">
-    <label>Countries (ALL, or codes like US,NG,GB)</label>
-    <input id="c-countries" value="ALL">
-    <label>Total budget (USDT, minimum 15)</label>
-    <input id="c-budget" type="number" step="0.01">
-    <label>Daily budget (USDT, optional)</label>
-    <input id="c-daily" type="number" step="0.01">
-    <button class="btn" id="btn-campaign">Submit for approval</button>
-    <p class="muted">The budget is reserved from your ad balance. An admin approves the campaign before it goes live.</p>
-  </div>
-</section>
-
-<section id="v-deposit" class="view hidden">
-  <div class="box">
-    <div class="ico blue">💰</div>
-    <div class="label">Ad balance</div>
-    <div class="val" id="d-bal">--</div>
-    <div class="sub">Available for campaign spend</div>
-  </div>
-  <div class="box">
-    <h3>Add funds</h3>
-    <p class="muted">Minimum deposit 50 USDT. Send the payment to one of the addresses below, then contact @vinicius001jr with your Telegram ID and the transaction hash. An admin credits your balance after checking it.</p>
-    <div class="label">USDT (BEP20)</div>
-    <div class="addr" id="dep-bep">--</div>
-    <div class="label">Bitcoin</div>
-    <div class="addr" id="dep-btc">--</div>
-  </div>
-</section>
-
-<section id="v-faq" class="view hidden">
-  <div class="box"><h3>How do I earn?</h3><p class="muted">Add your bot, put the verification code in its About text, then verify. Your SDK key lets your bot show ads and pays 0.75 USDT per 1000 views. Channels with at least 200 members can also be registered for review.</p></div>
-  <div class="box"><h3>When can I withdraw?</h3><p class="muted">Earnings are locked for 7 days, then move to your available balance. Minimum withdrawal is 10 USDT.</p></div>
-  <div class="box"><h3>How do campaigns work?</h3><p class="muted">Advertisers pick a type and a budget. An admin approves the campaign, then it is shown to publisher bots.</p></div>
-  <div class="box"><h3>Need help?</h3><p class="muted">Contact @vinicius001jr on Telegram.</p></div>
-</section>
-
-<section id="v-admin" class="view hidden">
-  <div class="box">
-    <h3>Credit a deposit</h3>
-    <label>User ID</label>
-    <input id="d-uid" type="number">
-    <label>Amount (USDT, minimum 50)</label>
-    <input id="d-amount" type="number" step="0.01">
-    <label>Transaction hash</label>
-    <input id="d-tx">
-    <button class="btn" id="btn-credit">Credit</button>
-  </div>
-
-  <div class="sec">Reward rates (USDT)</div>
-  <div class="box">
-    <label>Publisher receives per 1000 views (max 15)</label>
-    <input id="r-pub" type="number" step="0.01">
-    <label>Publisher receives per valid click</label>
-    <input id="r-click" type="number" step="0.01">
-    <label>Advertiser pays per valid click (must be at least the publisher amount)</label>
-    <input id="r-cost" type="number" step="0.01">
-    <label>Click rewards</label>
-    <select id="r-on">
-      <option value="0">Off</option>
-      <option value="1">On</option>
-    </select>
-    <label>Minimum channel members</label>
-    <input id="r-min" type="number" step="1">
-    <button class="btn" id="btn-rates">Save rates</button>
-    <p class="muted">Rates apply to new events only. Past earnings are not changed.</p>
-  </div>
-
-  <div class="sec">Channel applications</div>
-  <div id="a-channels"></div>
-  <div class="sec">Campaigns</div>
-  <div id="a-campaigns"></div>
-  <div class="sec">Withdrawals</div>
-  <div id="a-withdrawals"></div>
-</section>
-
-<nav class="nav" id="nav"></nav>
+<div class="sbg" id="sbg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
 
 <script>
 window.addEventListener("error", function (e) {
@@ -334,35 +170,50 @@ window.addEventListener("unhandledrejection", function (e) {
 </script>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
+var tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-let ME = {};
-let MODE = "publisher";
-let memDevice = null;
-const M = 1000000;
-const TYPE_NAMES = { view: "Views", channel_join: "Channel subscribers", bot_start: "Bot start" };
-const RATE_TEXT = {
-  view: "15 USDT per 1000 views. Shown to users as sponsored ads.",
-  channel_join: "15 USDT per 1000 subscribers. Pending verification before it is served.",
-  bot_start: "20 USDT per 1000 bot starts. Pending verification before it is served."
-};
-const NAV = {
-  publisher: [["dash", "🏠", "Home"], ["monetize", "📺", "Monetize"], ["withdraw", "💸", "Withdraw"], ["faq", "❔", "FAQ"]],
-  advertiser: [["dash", "🏠", "Home"], ["create", "📣", "Campaign"], ["deposit", "💰", "Deposit"], ["faq", "❔", "FAQ"]]
-};
+var M = 1000000;
+var ME = {};
+var MODE = "publisher";
+var CURRENT = "dash";
+var CH = [];
+var BOTS = [];
+var ADMIN_TAB = "overview";
+var pendingChat = "";
+var pendingBot = "";
+var BOT_CUR = null;
+var cfg = null;
+var memDevice = null;
+var CHECK_ICON = "&#10003;";
+var REGIONS = [
+  ["Africa", "NIGERIA, SOUTH AFRICA, EGYPT, KENYA"],
+  ["Asia", "INDIA, CHINA, JAPAN"],
+  ["Europe", "UNITED KINGDOM, GERMANY, FRANCE, ITALY, SPAIN"],
+  ["North America", "UNITED STATES, CANADA, MEXICO"],
+  ["South America", "BRAZIL, ARGENTINA, COLOMBIA"],
+  ["Oceania", "AUSTRALIA, NEW ZEALAND"]
+];
+var SLOTS = [];
+for (var h = 0; h < 24; h++) {
+  for (var mm of ["00", "30"]) {
+    SLOTS.push((h < 10 ? "0" : "") + h + ":" + mm);
+  }
+}
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-function fm(micro) { return (Number(micro || 0) / M).toFixed(2); }
+function money(micro) { return "$" + (Number(micro || 0) / M).toFixed(2); }
 function alertMsg(m) { if (tg) { tg.showAlert(m); } else { alert(m); } }
+function setTitle(t) { $("ttl").textContent = t; }
+function setMain(html) { $("main").innerHTML = html; window.scrollTo(0, 0); }
 
 function getDevice() {
   try {
-    let d = localStorage.getItem("adsDevice");
+    var d = localStorage.getItem("adsDevice");
     if (!d) {
       d = Math.random().toString(36).slice(2) + Date.now().toString(36);
       localStorage.setItem("adsDevice", d);
@@ -375,16 +226,12 @@ function getDevice() {
 }
 
 async function api(path, body) {
-  const res = await fetch(path, {
+  var res = await fetch(path, {
     method: body ? "POST" : "GET",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Init-Data": tg ? tg.initData : "",
-      "X-Device": getDevice()
-    },
+    headers: { "Content-Type": "application/json", "X-Init-Data": tg ? tg.initData : "", "X-Device": getDevice() },
     body: body ? JSON.stringify(body) : undefined
   });
-  let data = {};
+  var data = {};
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
   return data;
@@ -392,359 +239,652 @@ async function api(path, body) {
 
 async function loadMe() {
   ME = await api("/api/me");
-  $("hi").textContent = "Hi, " + ME.first_name;
-  $("admin-btn").classList.toggle("hidden", !ME.is_admin);
+  $("hi").textContent = ME.first_name ? "Hi, " + ME.first_name : "";
 }
 
-function setMode(m) {
-  MODE = m;
-  document.querySelectorAll(".mode").forEach(function (b) {
-    b.classList.toggle("on", b.dataset.mode === m);
-  });
-  renderNav();
-  showView("dash");
+function openMenu() {
+  renderDrawer();
+  $("drawer").classList.add("open");
+  $("dbg").classList.add("open");
+}
+function closeMenu() {
+  $("drawer").classList.remove("open");
+  $("dbg").classList.remove("open");
+}
+function openSheet() {
+  $("sheet").innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center">' +
+    '<div><div style="font-weight:800;font-size:18px">ADD ASSET</div><div class="muted">Choose what you want to monetize</div></div>' +
+    '<button class="tile" style="padding:8px 12px;border-radius:12px;color:#fff" onclick="closeSheet()">&#10005;</button></div>' +
+    '<div class="optgrid">' +
+    '<button class="opt" onclick="go(&quot;add-channel&quot;)"><div class="oi">&#128250;</div><b>Channel</b><small>Earn from ads shown to your channel subscribers.</small></button>' +
+    '<button class="opt" onclick="alertMsg(&quot;Mini App monetization is coming soon.&quot;)"><div class="oi">&#128241;</div><b>Mini App</b><small>Coming soon.</small></button>' +
+    '<button class="opt" onclick="go(&quot;add-bot&quot;)"><div class="oi">&#129302;</div><b>Bot</b><small>Broadcast sponsored ads to your bot users.</small></button>' +
+    '</div>';
+  $("sheet").classList.add("open");
+  $("sbg").classList.add("open");
+}
+function closeSheet() {
+  $("sheet").classList.remove("open");
+  $("sbg").classList.remove("open");
 }
 
-function renderNav() {
-  $("nav").innerHTML = NAV[MODE].map(function (n) {
-    return '<button data-v="' + n[0] + '"><span>' + n[1] + '</span>' + n[2] + '</button>';
+function renderDrawer() {
+  var items = MODE === "publisher"
+    ? [["dash", "Dashboard", "&#127968;"], ["monetize", "Monetize", "&#128250;"], ["withdraw", "Withdraw", "&#8599;"], ["faq", "FAQ", "?"]]
+    : [["dash", "Dashboard", "&#127968;"], ["create", "Create campaign", "&#128226;"], ["deposit", "Deposit", "&#128176;"], ["faq", "FAQ", "?"]];
+  if (ME.is_admin) items.push(["admin", "Admin panel", "&#128737;"]);
+  $("d-title").textContent = MODE === "publisher" ? "Publisher" : "Advertiser";
+  $("d-switch").textContent = MODE === "publisher" ? "Switch to Advertiser" : "Switch to Publisher";
+  $("d-items").innerHTML = items.map(function (i) {
+    return '<button class="ditem' + (CURRENT === i[0] ? " on" : "") + '" onclick="go(&quot;' + i[0] + '&quot;)">' +
+      '<span class="dico">' + i[2] + '</span>' + i[1] + '</button>';
   }).join("");
 }
 
-function showView(v) {
-  document.querySelectorAll(".view").forEach(function (s) {
-    s.classList.toggle("hidden", s.id !== "v-" + v);
-  });
-  document.querySelectorAll("#nav button").forEach(function (b) {
-    b.classList.toggle("on", b.dataset.v === v);
-  });
-  if (v === "dash") loadDash();
-  if (v === "monetize") loadMonetize();
-  if (v === "withdraw") loadWithdraw();
-  if (v === "create") showRate();
-  if (v === "deposit") loadDeposit();
-  if (v === "admin") loadAdmin(true);
+function switchMode() {
+  MODE = MODE === "publisher" ? "advertiser" : "publisher";
+  go("dash");
 }
 
-async function loadDash() {
-  const s = await api("/api/stats");
-  let html = "";
+async function go(v, arg) {
+  closeMenu();
+  closeSheet();
+  CURRENT = v;
+  try {
+    if (v === "dash") await viewDash();
+    else if (v === "monetize") await viewMonetize();
+    else if (v === "config") await viewConfig(arg);
+    else if (v === "add-channel") viewAddChannel();
+    else if (v === "add-bot") viewAddBot();
+    else if (v === "bot") await viewBot(arg);
+    else if (v === "withdraw") await viewWithdraw();
+    else if (v === "create") viewCreate();
+    else if (v === "deposit") viewDeposit();
+    else if (v === "faq") viewFaq();
+    else if (v === "admin") await viewAdmin();
+  } catch (e) { alertMsg(e.message); }
+}
+
+function badge(status) {
+  var map = {
+    approved: ["Active", "p-ok"], verified: ["Active", "p-ok"],
+    pending: ["In review", "p-warn"], unverified: ["Not verified", "p-muted"],
+    rejected: ["Rejected", "p-bad"], notverified: ["Not verified", "p-muted"]
+  };
+  var b = map[status] || ["Not verified", "p-muted"];
+  return '<span class="pill ' + b[1] + '">' + b[0] + '</span>';
+}
+
+async function viewDash() {
+  setTitle(MODE === "publisher" ? "Dashboard" : "Advertiser");
+  await loadMe();
+  renderDrawer();
+  var s = await api("/api/stats");
+  var html = "";
   if (MODE === "publisher") {
-    html += '<div class="hero"><span class="badge">Publisher command center</span>' +
-      '<h1>Grow, monetize, withdraw.</h1>' +
-      '<p>Your bots, channels, earnings, and withdrawals in one place.</p>' +
-      '<button class="cta" data-go="monetize">Monetize more</button></div>';
-    html += '<div class="box"><div class="ico gold">💵</div><div class="label">Available balance</div>' +
-      '<div class="val">$' + fm(ME.available_micro) + '</div>' +
-      '<div class="sub">' + (ME.pending_micro > 0 ? 'Pending $' + fm(ME.pending_micro) + ' (locked ' + ME.hold_days + ' days)' : 'Ready to withdraw') + '</div></div>';
-    html += '<div class="grid">' +
-      stat("ico", "📺", "Monetized bots", s.publisher_bots) +
-      stat("ico purple", "👁", "Views served", s.publisher_views) +
-      stat("ico gold", "⏱", "Lifetime withdrawn", "$" + fm(s.lifetime_withdrawn_micro)) +
-      stat("ico green", "⏳", "Pending", "$" + fm(ME.pending_micro)) +
+    html += '<div class="hero"><span class="badge-t">Publisher command center</span>' +
+      '<h1>Grow, monetize, withdraw.</h1><p>Your bots, channels, earnings and withdrawals in one place.</p>' +
+      '<button class="cta" onclick="go(&quot;monetize&quot;)">Monetize more</button></div>';
+    html += '<div class="card"><div class="ico gold">&#128176;</div><div class="label">Available balance</div>' +
+      '<div class="val">' + money(ME.available_micro) + '</div>' +
+      '<div class="muted">' + (ME.pending_micro > 0 ? "Pending " + money(ME.pending_micro) + " (locked " + ME.hold_days + " days)" : "Ready to withdraw") + '</div></div>';
+    html += '<div class="grid2">' +
+      '<div class="card"><div class="ico">&#128250;</div><div class="label">Monetized bots</div><div class="val">' + s.publisher_bots + '</div></div>' +
+      '<div class="card"><div class="ico purple">&#128065;</div><div class="label">Views served</div><div class="val">' + s.publisher_views + '</div></div>' +
+      '<div class="card"><div class="ico gold">&#9201;</div><div class="label">Lifetime withdrawn</div><div class="val">' + money(s.lifetime_withdrawn_micro) + '</div></div>' +
+      '<div class="card"><div class="ico green">&#9203;</div><div class="label">Pending</div><div class="val">' + money(ME.pending_micro) + '</div></div>' +
       '</div>';
   } else {
-    html += '<div class="hero"><span class="badge">Advertiser command center</span>' +
-      '<h1>Launch campaigns with confidence.</h1>' +
-      '<p>Track budget, reach, and campaign performance across Telegram.</p>' +
-      '<button class="cta" data-go="create">Create campaign</button></div>';
+    html += '<div class="hero"><span class="badge-t">Advertiser command center</span>' +
+      '<h1>Launch campaigns with confidence.</h1><p>Track budget, reach and performance across Telegram.</p>' +
+      '<button class="cta" onclick="go(&quot;create&quot;)">Create campaign</button></div>';
     if (ME.available_micro < 15 * M) {
-      html += '<div class="warn"><b>Your ad balance is low</b>' +
-        '<p>Deposit funds to keep campaigns running.</p>' +
-        '<button class="btn small" data-go="deposit">Deposit</button></div>';
+      html += '<div class="warn"><b>Your ad balance is low</b><div class="muted">Deposit funds to keep campaigns running.</div>' +
+        '<button class="btn sm" onclick="go(&quot;deposit&quot;)">Deposit</button></div>';
     }
-    html += '<div class="box"><div class="ico gold">💼</div><div class="label">Ad balance</div>' +
-      '<div class="val">$' + fm(ME.available_micro) + '</div>' +
-      '<div class="sub">Available for campaign spend</div></div>';
-    html += '<div class="grid">' +
-      stat("ico", "⚡", "Total campaigns", s.campaigns) +
-      stat("ico purple", "👁", "Total views", s.advertiser_views) +
-      stat("ico gold", "📈", "Total spent", "$" + fm(s.advertiser_spent_micro)) +
-      stat("ico green", "🛡", "Trust level", "New") +
+    html += '<div class="card"><div class="ico gold">&#128188;</div><div class="label">Ad balance</div>' +
+      '<div class="val">' + money(ME.available_micro) + '</div><div class="muted">Available for campaign spend</div></div>';
+    html += '<div class="grid2">' +
+      '<div class="card"><div class="ico">&#9889;</div><div class="label">Campaigns</div><div class="val">' + s.campaigns + '</div></div>' +
+      '<div class="card"><div class="ico purple">&#128065;</div><div class="label">Views</div><div class="val">' + s.advertiser_views + '</div></div>' +
+      '<div class="card"><div class="ico gold">&#128200;</div><div class="label">Total spent</div><div class="val">' + money(s.advertiser_spent_micro) + '</div></div>' +
+      '<div class="card"><div class="ico green">&#128737;</div><div class="label">Trust level</div><div class="val" style="font-size:20px">New</div></div>' +
       '</div>';
-    const list = await api("/api/campaigns/mine");
+    var list = await api("/api/campaigns/mine");
     html += '<div class="sec">My campaigns</div>';
     html += list.length ? list.map(campCardAdv).join("") : '<p class="muted" style="padding:0 16px">No campaigns yet.</p>';
   }
-  $("v-dash").innerHTML = html;
-}
-
-function stat(cls, icon, label, value) {
-  return '<div class="box"><div class="' + cls + '">' + icon + '</div>' +
-    '<div class="label">' + label + '</div><div class="val" style="font-size:22px">' + esc(value) + '</div></div>';
+  setMain(html);
 }
 
 function campCardAdv(c) {
-  return '<div class="box"><h3>#' + c.id + ' ' + esc(c.title) + '</h3><div class="muted">' +
-    esc(TYPE_NAMES[c.ad_type] || c.ad_type) + ' · ' + esc(c.target) + ' · ' + esc(c.countries) +
-    '<br>Spent $' + fm(c.spent_micro) + ' of $' + fm(c.budget_micro) +
+  return '<div class="card"><h3>#' + c.id + ' ' + esc(c.title) + '</h3><div class="muted">' +
+    esc(c.ad_type) + ' · ' + esc(c.target) + ' · ' + esc(c.countries) +
+    '<br>Spent ' + money(c.spent_micro) + ' of ' + money(c.budget_micro) +
     '<br>Status: <b>' + esc(c.status) + '</b></div></div>';
 }
 
-function botInput() { return $("p-bot").value.trim(); }
-
-async function loadMonetize() {
-  const list = await api("/api/publishers");
-  $("p-list").innerHTML = list.length ? list.map(function (p) {
-    const status = p.verified
-      ? '<span class="ok">Verified</span> · ' + p.views + ' views'
-      : 'Not verified. Code: <code>' + esc(p.verify_code) + '</code>';
-    return '<div class="box"><h3>' + esc(p.bot_username) + '</h3><div class="muted">' + status + '</div></div>';
-  }).join("") : '<p class="muted" style="padding:0 16px">No bots yet.</p>';
-  await loadChannels();
+async function viewMonetize() {
+  setTitle("Monetize");
+  BOTS = await api("/api/publishers");
+  CH = await api("/api/channels/mine");
+  var active = CH.filter(function (c) { return c.status === "approved"; }).length +
+    BOTS.filter(function (b) { return b.verified; }).length;
+  var review = CH.filter(function (c) { return c.status === "pending"; }).length;
+  setMain(
+    '<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center">' +
+    '<div style="font-weight:800;font-size:22px">MONETIZE</div>' +
+    '<button class="plus" onclick="openSheet()">+</button></div>' +
+    '<div class="row" style="margin:14px 0 0">' +
+    '<div class="tile"><span class="muted">Assets</span><b>' + (CH.length + BOTS.length) + '</b></div>' +
+    '<div class="tile"><span class="muted">Active</span><b>' + active + '</b></div>' +
+    '<div class="tile"><span class="muted">Review</span><b>' + review + '</b></div></div></div>' +
+    '<div class="search"><input id="q" placeholder="Search assets" oninput="renderAssets()">' +
+    '<select id="flt" onchange="renderAssets()"><option value="all">All</option><option value="ch">Channels</option><option value="bot">Bots</option></select></div>' +
+    '<div id="assets"></div>'
+  );
+  renderAssets();
 }
 
-async function pubCode() {
-  try {
-    const r = await api("/api/publisher/add", { bot: botInput() });
-    $("p-msg").innerHTML = "Put this code in your bot About text: <code>" + esc(r.code) +
-      "</code><br>Then tap Verify.";
-    loadMonetize();
-  } catch (e) { alertMsg(e.message); }
+function renderAssets() {
+  var q = ($("q") ? $("q").value : "").trim().toLowerCase();
+  var f = $("flt") ? $("flt").value : "all";
+  var chs = CH.filter(function (c) {
+    return (f === "all" || f === "ch") && (!q || (c.chat + " " + (c.display_name || c.title || "")).toLowerCase().indexOf(q) !== -1);
+  });
+  var bots = BOTS.filter(function (b) {
+    return (f === "all" || f === "bot") && (!q || b.bot_username.toLowerCase().indexOf(q) !== -1);
+  });
+  var html = "";
+  if (chs.length) {
+    html += '<div class="sec">Channels · ' + chs.length + '</div>';
+    html += chs.map(function (c) {
+      return '<div class="acard" onclick="go(&quot;config&quot;,' + c.id + ')">' +
+        '<div class="aico">&#128250;</div><div class="ainfo">' +
+        '<div class="atitle">' + esc(c.display_name || c.title || c.chat) + '</div>' +
+        '<div class="asub">' + esc(c.chat) + '</div>' +
+        '<div class="ameta">' + c.members + ' subscribers · ' + c.posts_per_day + '/day · ' + esc(c.regions) + '</div></div>' +
+        badge(c.status) + '</div>';
+    }).join("");
+  }
+  if (bots.length) {
+    html += '<div class="sec">Bots · ' + bots.length + '</div>';
+    html += bots.map(function (b) {
+      return '<div class="acard" onclick="go(&quot;bot&quot;,' + b.id + ')">' +
+        '<div class="aico">&#129302;</div><div class="ainfo">' +
+        '<div class="atitle">' + esc(b.bot_username) + '</div>' +
+        '<div class="asub">' + b.views + ' views served</div></div>' +
+        badge(b.verified ? "verified" : "notverified") + '</div>';
+    }).join("");
+  }
+  if (!chs.length && !bots.length) {
+    html = '<p class="muted" style="padding:0 16px">No assets yet. Tap + to add a channel or bot.</p>';
+  }
+  $("assets").innerHTML = html;
 }
 
-async function pubVerify() {
-  try {
-    const r = await api("/api/publisher/verify", { bot: botInput() });
-    $("p-msg").innerHTML = r.key
-      ? "Verified. Your SDK key (shown once, save it now): <code>" + esc(r.key) + "</code>"
-      : "This bot is already verified.";
-    loadMonetize();
-  } catch (e) { alertMsg(e.message); }
-}
-
-async function pubRotate() {
-  try {
-    const r = await api("/api/publisher/rotate", { bot: botInput() });
-    $("p-msg").innerHTML = "New key (the old key stops working now): <code>" + esc(r.key) + "</code>";
-  } catch (e) { alertMsg(e.message); }
-}
-
-async function loadChannels() {
-  const list = await api("/api/channels/mine");
-  $("ch-list").innerHTML = list.length ? list.map(function (c) {
-    let st;
-    if (c.status === "approved") st = '<span class="ok">Approved</span>';
-    else if (c.status === "rejected") st = '<span class="bad">Rejected</span>: ' + esc(c.reject_reason);
-    else if (c.status === "unverified") st = 'Not verified yet. Code: <code>' + esc(c.verify_code) + '</code>';
-    else st = 'Waiting for admin review';
-    return '<div class="box"><h3>' + esc(c.chat) + '</h3><div class="muted">' + esc(c.title) +
-      ' · ' + c.members + ' members<br>' + st + '</div></div>';
-  }).join("") : '<p class="muted" style="padding:0 16px">No channels yet.</p>';
+function viewAddChannel() {
+  setTitle("Add channel");
+  pendingChat = "";
+  setMain(
+    '<div class="card" style="margin-top:14px"><h3>Register a channel</h3>' +
+    '<p class="muted">Make the channel public and add this bot as an administrator. Channels need at least 200 members. Member count does not prove every subscriber is genuine.</p>' +
+    '<label>Channel username</label><input id="in-chat" placeholder="@yourchannel">' +
+    '<button class="btn" onclick="chCode()">Get verification code</button>' +
+    '<div id="step" style="margin-top:10px"></div></div>'
+  );
 }
 
 async function chCode() {
-  try {
-    const r = await api("/api/channel/add", { chat: $("ch-name").value });
-    $("ch-msg").innerHTML = "Add this code to your channel description: <code>" + esc(r.code) +
-      "</code><br>Then tap Verify and submit.";
-    loadChannels();
-  } catch (e) { alertMsg(e.message); }
+  var r = await api("/api/channel/add", { chat: $("in-chat").value });
+  pendingChat = r.chat;
+  $("step").innerHTML = '<div class="muted">Add this code to your channel description:</div>' +
+    '<p><code>' + esc(r.code) + '</code></p><div class="muted">Then tap verify.</div>' +
+    '<button class="btn cyan" onclick="chVerify()">Verify and submit</button>';
 }
 
 async function chVerify() {
-  try {
-    const r = await api("/api/channel/verify", { chat: $("ch-name").value });
-    $("ch-msg").innerHTML = r.status === "approved"
-      ? "This channel is already approved."
-      : "Submitted. An admin will review it.";
-    loadChannels();
-  } catch (e) { alertMsg(e.message); }
+  var r = await api("/api/channel/verify", { chat: pendingChat });
+  alertMsg(r.status === "approved" ? "Channel approved." : "Submitted. An admin will review it.");
+  go("monetize");
 }
 
-async function loadWithdraw() {
-  $("w-avail").textContent = "$" + fm(ME.available_micro);
-  $("w-pend").textContent = ME.pending_micro > 0
-    ? "Pending $" + fm(ME.pending_micro) + ". Becomes available " + ME.hold_days + " days after each view."
-    : "No pending earnings.";
-  const list = await api("/api/withdrawals");
-  $("w-list").innerHTML = list.length ? list.map(function (w) {
-    return '<div class="box"><div class="muted">' + esc(w.method) + ' · $' + fm(w.amount_micro) +
-      ' · fee $' + fm(w.fee_micro) + '<br>Status: <b>' + esc(w.status) + '</b>' +
-      (w.tx ? '<br>tx ' + esc(w.tx) : '') + '</div></div>';
-  }).join("") : '<p class="muted" style="padding:0 16px">No withdrawals yet.</p>';
+function viewAddBot() {
+  setTitle("Add bot");
+  pendingBot = "";
+  setMain(
+    '<div class="card" style="margin-top:14px"><h3>Register a bot</h3>' +
+    '<p class="muted">Publishers earn for every verified view. You will put a verification code in your bot\'s About text.</p>' +
+    '<label>Your bot username</label><input id="in-bot" placeholder="@yourbot">' +
+    '<button class="btn" onclick="botCode()">Get verification code</button>' +
+    '<div id="step" style="margin-top:10px"></div></div>'
+  );
+}
+
+async function botCode() {
+  var r = await api("/api/publisher/add", { bot: $("in-bot").value });
+  pendingBot = r.bot;
+  $("step").innerHTML = '<div class="muted">Put this code in your bot About text:</div>' +
+    '<p><code>' + esc(r.code) + '</code></p>' +
+    '<button class="btn cyan" onclick="botCheck()">Verify</button>';
+}
+
+async function botCheck() {
+  var r = await api("/api/publisher/verify", { bot: pendingBot });
+  if (r.key) {
+    $("step").innerHTML = '<div class="ok">Verified.</div><div class="muted" style="margin-top:8px">Your SDK key is shown once. Save it now.</div>' +
+      '<p><code>' + esc(r.key) + '</code></p><button class="btn" onclick="go(&quot;monetize&quot;)">Done</button>';
+  } else {
+    alertMsg("This bot is already verified.");
+    go("monetize");
+  }
+}
+
+async function viewBot(id) {
+  if (!BOTS.length) BOTS = await api("/api/publishers");
+  var b = BOTS.find(function (x) { return x.id === id; });
+  if (!b) { alertMsg("Bot not found."); return; }
+  BOT_CUR = b.bot_username;
+  setTitle("Bot");
+  var body = b.verified
+    ? '<div class="muted">Your SDK key is shown once when issued. Keep it on your bot server only, never in public code.</div>' +
+      '<button class="btn" onclick="botRotate()">New SDK key</button>'
+    : '<div class="muted">Put this code in your bot About text, then verify.</div>' +
+      '<p><code>' + esc(b.verify_code) + '</code></p><button class="btn cyan" onclick="botVerifyNow()">Verify</button>';
+  setMain(
+    '<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center">' +
+    '<h3 style="margin:0">' + esc(b.bot_username) + '</h3>' + badge(b.verified ? "verified" : "notverified") + '</div>' +
+    '<div class="muted" style="margin-top:8px">' + b.views + ' views served</div></div>' +
+    '<div class="card"><h3>Integration</h3>' + body + '<div id="bot-out"></div></div>'
+  );
+}
+
+async function botVerifyNow() {
+  var r = await api("/api/publisher/verify", { bot: BOT_CUR });
+  if (r.key) {
+    $("bot-out").innerHTML = '<div class="ok" style="margin-top:10px">Verified.</div><p><code>' + esc(r.key) + '</code></p>';
+  } else {
+    alertMsg("Verified.");
+  }
+  BOTS = [];
+  await viewBot(BOTS.length ? 0 : 0).catch(function () {});
+}
+
+async function botRotate() {
+  var r = await api("/api/publisher/rotate", { bot: BOT_CUR });
+  $("bot-out").innerHTML = '<div class="muted" style="margin-top:10px">New key. The old key stops working now.</div><p><code>' + esc(r.key) + '</code></p>';
+}
+
+async function viewConfig(id) {
+  if (!CH.length) CH = await api("/api/channels/mine");
+  var c = CH.find(function (x) { return x.id === id; });
+  if (!c) { alertMsg("Channel not found."); return; }
+  var times = c.post_times ? c.post_times.split(",").filter(Boolean) : [];
+  cfg = {
+    id: c.id,
+    chat: c.chat,
+    chatId: c.tg_chat_id,
+    name: c.display_name || c.title || "",
+    posts: c.posts_per_day || 1,
+    times: times.slice(0, c.posts_per_day || 1),
+    teaser: c.teaser !== 0,
+    regions: c.regions ? c.regions.split(",").filter(Boolean) : ["Africa"]
+  };
+  setTitle("Configure");
+  setMain(
+    '<div class="card" style="margin-top:14px"><div style="font-weight:800;font-size:22px">Configure</div>' +
+    '<div class="muted">Reviewing ' + esc(cfg.chat) + '</div></div>' +
+    '<div class="grid2" style="margin-top:0">' +
+    '<div><label>Display name</label><input id="cf-name" maxlength="60" value="' + esc(cfg.name) + '"></div>' +
+    '<div><label>Chat ID</label><div class="box-read">' + esc(cfg.chatId || "Not set") + '</div></div></div>' +
+    '<div class="sec">Post frequency (per day)</div>' +
+    '<div class="card"><div class="seg" id="seg"></div>' +
+    '<div class="muted" style="margin-top:8px;text-align:center"><span style="color:#00C8FF">Tip:</span> 1-2 posts for maximum engagement</div></div>' +
+    '<div class="sec">Posting times</div>' +
+    '<div class="card"><div class="slots" id="slots"></div>' +
+    '<div class="muted" style="margin-top:10px" id="hint"></div></div>' +
+    '<div class="card"><div class="toggle"><div><h3 style="margin:0">Teaser ads</h3>' +
+    '<div class="muted">Allow short sponsored messages on eligible channel posts.</div></div>' +
+    '<button class="switch" id="teaser" onclick="toggleTeaser()"></button></div></div>' +
+    '<div class="sec">Target audience</div>' +
+    '<div class="card" id="regions"></div>' +
+    '<div class="grid2" style="margin-top:6px"><button class="btn ghost" onclick="go(&quot;monetize&quot;)">Back</button>' +
+    '<button class="btn" onclick="saveConfig()">Complete</button></div>'
+  );
+  drawConfig();
+}
+
+function drawConfig() {
+  $("seg").innerHTML = [1, 2, 3].map(function (n) {
+    return '<button class="' + (cfg.posts === n ? "on" : "") + '" onclick="setPosts(' + n + ')">' + n + (n === 1 ? " post" : " posts") + '</button>';
+  }).join("");
+  $("slots").innerHTML = SLOTS.map(function (t) {
+    return '<button class="slot ' + (cfg.times.indexOf(t) !== -1 ? "on" : "") + '" onclick="toggleTime(&quot;' + t + '&quot;)">' + t + '</button>';
+  }).join("");
+  $("hint").textContent = "Select " + cfg.posts + " time(s) in 30-minute intervals. Selected: " + cfg.times.length + " of " + cfg.posts + ".";
+  $("teaser").classList.toggle("on", cfg.teaser);
+  $("regions").innerHTML = REGIONS.map(function (r) {
+    var on = cfg.regions.indexOf(r[0]) !== -1;
+    return '<button class="region ' + (on ? "on" : "") + '" onclick="toggleRegion(&quot;' + r[0] + '&quot;)">' +
+      '<span>' + r[0] + '<small>' + r[1] + '</small></span>' + (on ? '<span class="tick">&#10003;</span>' : '') + '</button>';
+  }).join("");
+}
+
+function setPosts(n) {
+  cfg.posts = n;
+  if (cfg.times.length > n) cfg.times = cfg.times.slice(0, n);
+  drawConfig();
+}
+
+function toggleTime(t) {
+  var i = cfg.times.indexOf(t);
+  if (i !== -1) {
+    cfg.times.splice(i, 1);
+  } else {
+    if (cfg.times.length >= cfg.posts) {
+      alertMsg("You can select up to " + cfg.posts + " time(s). Choose more posts per day to add times.");
+      return;
+    }
+    cfg.times.push(t);
+    cfg.times.sort();
+  }
+  drawConfig();
+}
+
+function toggleTeaser() {
+  cfg.teaser = !cfg.teaser;
+  drawConfig();
+}
+
+function toggleRegion(name) {
+  var i = cfg.regions.indexOf(name);
+  if (i !== -1) {
+    if (cfg.regions.length === 1) { alertMsg("Choose at least one target audience."); return; }
+    cfg.regions.splice(i, 1);
+  } else {
+    cfg.regions.push(name);
+  }
+  drawConfig();
+}
+
+async function saveConfig() {
+  if (cfg.times.length !== cfg.posts) {
+    alertMsg("Choose " + cfg.posts + " posting time(s) to continue.");
+    return;
+  }
+  await api("/api/channel/config", {
+    id: cfg.id,
+    display_name: $("cf-name").value,
+    posts_per_day: cfg.posts,
+    post_times: cfg.times,
+    teaser: cfg.teaser,
+    regions: cfg.regions
+  });
+  CH = [];
+  alertMsg("Saved.");
+  go("monetize");
+}
+
+async function viewWithdraw() {
+  setTitle("Withdraw");
+  await loadMe();
+  var list = await api("/api/withdrawals");
+  setMain(
+    '<div class="card" style="margin-top:14px"><div class="ico gold">&#128176;</div><div class="label">Available balance</div>' +
+    '<div class="val">' + money(ME.available_micro) + '</div>' +
+    '<div class="muted">' + (ME.pending_micro > 0 ? "Pending " + money(ME.pending_micro) + ". Becomes available " + ME.hold_days + " days after each view." : "No pending earnings.") + '</div></div>' +
+    '<div class="card"><h3>Request withdrawal</h3>' +
+    '<label>Amount (USDT, minimum 10)</label><input id="w-amount" type="number" step="0.01">' +
+    '<label>Method</label><select id="w-method"><option value="usdt_bep20">USDT (BEP20), no fee</option><option value="btc">Bitcoin, 2 USDT fee</option></select>' +
+    '<label>Wallet address</label><input id="w-address">' +
+    '<button class="btn" onclick="withdraw()">Request withdrawal</button>' +
+    '<p class="muted">Withdrawals are reviewed by an admin before payment.</p></div>' +
+    '<div class="sec">History</div>' +
+    (list.length ? list.map(function (w) {
+      return '<div class="card"><div class="muted">' + esc(w.method) + ' · ' + money(w.amount_micro) + ' · fee ' + money(w.fee_micro) +
+        '<br>Status: <b>' + esc(w.status) + '</b>' + (w.tx ? '<br>tx ' + esc(w.tx) : '') + '</div></div>';
+    }).join("") : '<p class="muted" style="padding:0 16px">No withdrawals yet.</p>')
+  );
 }
 
 async function withdraw() {
   try {
-    await api("/api/withdraw", {
-      amount: $("w-amount").value,
-      method: $("w-method").value,
-      address: $("w-address").value
-    });
+    await api("/api/withdraw", { amount: $("w-amount").value, method: $("w-method").value, address: $("w-address").value });
     alertMsg("Withdrawal requested. An admin will review it.");
-    await loadMe();
-    loadWithdraw();
+    go("withdraw");
   } catch (e) { alertMsg(e.message); }
 }
 
-function showRate() { $("c-rate").textContent = RATE_TEXT[$("c-type").value] || ""; }
+function viewCreate() {
+  setTitle("Create campaign");
+  setMain(
+    '<div class="card" style="margin-top:14px"><h3>New campaign</h3>' +
+    '<label>Type</label><select id="c-type" onchange="showRate()"><option value="view">Views</option><option value="channel_join">Channel subscribers</option><option value="bot_start">Bot start</option></select>' +
+    '<div class="muted" id="c-rate"></div>' +
+    '<label>Target (@username)</label><input id="c-target" placeholder="@yourbot or @yourchannel">' +
+    '<label>Title</label><input id="c-title" maxlength="100">' +
+    '<label>Text</label><textarea id="c-body" rows="3" maxlength="300"></textarea>' +
+    '<label>Image URL (https, optional)</label><input id="c-image">' +
+    '<label>Countries (ALL, or codes like US,NG,GB)</label><input id="c-countries" value="ALL">' +
+    '<label>Total budget (USDT, minimum 15)</label><input id="c-budget" type="number" step="0.01">' +
+    '<label>Daily budget (USDT, optional)</label><input id="c-daily" type="number" step="0.01">' +
+    '<button class="btn" onclick="createCampaign()">Submit for approval</button>' +
+    '<p class="muted">The budget is reserved from your ad balance. An admin approves the campaign before it goes live.</p></div>'
+  );
+  showRate();
+}
+
+function showRate() {
+  var t = $("c-type").value;
+  var text = { view: "15 USDT per 1000 views.", channel_join: "15 USDT per 1000 subscribers.", bot_start: "20 USDT per 1000 bot starts." };
+  $("c-rate").textContent = text[t] || "";
+}
 
 async function createCampaign() {
   try {
     await api("/api/campaigns", {
-      ad_type: $("c-type").value,
-      target: $("c-target").value,
-      title: $("c-title").value,
-      body: $("c-body").value,
-      image: $("c-image").value,
-      countries: $("c-countries").value,
-      budget: $("c-budget").value,
-      daily: $("c-daily").value
+      ad_type: $("c-type").value, target: $("c-target").value, title: $("c-title").value,
+      body: $("c-body").value, image: $("c-image").value, countries: $("c-countries").value,
+      budget: $("c-budget").value, daily: $("c-daily").value
     });
     alertMsg("Campaign sent for admin approval. The budget was reserved from your balance.");
-    await loadMe();
-    showView("dash");
+    go("dash");
   } catch (e) { alertMsg(e.message); }
 }
 
-function loadDeposit() {
-  $("d-bal").textContent = "$" + fm(ME.available_micro);
-  $("dep-bep").textContent = ME.deposit_bep20 || "Not set yet";
-  $("dep-btc").textContent = ME.deposit_btc || "Not set yet";
+async function viewDeposit() {
+  setTitle("Deposit");
+  await loadMe();
+  setMain(
+    '<div class="card" style="margin-top:14px"><div class="ico gold">&#128176;</div><div class="label">Ad balance</div>' +
+    '<div class="val">' + money(ME.available_micro) + '</div></div>' +
+    '<div class="card"><h3>Add funds</h3>' +
+    '<p class="muted">Minimum deposit 50 USDT. Send the payment to one of the addresses below, then contact @vinicius001jr with your Telegram ID and the transaction hash.</p>' +
+    '<div class="label">USDT (BEP20)</div><div class="addr">' + esc(ME.deposit_bep20 || "Not set yet") + '</div>' +
+    '<div class="label">Bitcoin</div><div class="addr">' + esc(ME.deposit_btc || "Not set yet") + '</div></div>'
+  );
 }
 
-function campCard(c) {
-  let btns = "";
-  if (c.status === "pending") {
-    btns = '<button class="btn small" data-camp="' + c.id + '" data-act="approve">Approve</button> ' +
-           '<button class="btn2 small" data-camp="' + c.id + '" data-act="reject">Reject and refund</button>';
-  } else if (c.status === "active") {
-    btns = '<button class="btn2 small" data-camp="' + c.id + '" data-act="pause">Pause</button> ' +
-           '<button class="btn2 small" data-camp="' + c.id + '" data-act="close">Close and refund</button>';
-  } else if (c.status === "paused") {
-    btns = '<button class="btn small" data-camp="' + c.id + '" data-act="resume">Resume</button> ' +
-           '<button class="btn2 small" data-camp="' + c.id + '" data-act="close">Close and refund</button>';
-  }
-  return '<div class="box"><h3>#' + c.id + ' ' + esc(c.title) + '</h3><div class="muted">' +
-    esc(TYPE_NAMES[c.ad_type] || c.ad_type) + ' · ' + esc(c.target) + ' · ' + esc(c.countries) +
-    '<br>Price $' + fm(c.cpm_micro) + ' per 1000 · Budget $' + fm(c.budget_micro) + ' · Spent $' + fm(c.spent_micro) +
-    '<br>Advertiser ' + c.advertiser + ' · Status: <b>' + esc(c.status) + '</b></div>' + btns + '</div>';
+function viewFaq() {
+  setTitle("FAQ");
+  setMain(
+    '<div class="card" style="margin-top:14px"><h3>How do I earn?</h3><p class="muted">Add your bot and verify it with the code in its About text. Your SDK key lets your bot show ads and pays 0.75 USDT per 1000 views. Channels with at least 200 members can be registered for review.</p></div>' +
+    '<div class="card"><h3>When can I withdraw?</h3><p class="muted">Earnings are locked for 7 days, then move to your available balance. Minimum withdrawal is 10 USDT.</p></div>' +
+    '<div class="card"><h3>How do campaigns work?</h3><p class="muted">Advertisers pick a type and a budget. An admin approves the campaign before it is shown.</p></div>' +
+    '<div class="card"><h3>Need help?</h3><p class="muted">Contact @vinicius001jr on Telegram.</p></div>'
+  );
 }
 
-function chCardAdmin(c) {
-  const btns = c.status === "pending"
-    ? '<input id="rj' + c.id + '" placeholder="Rejection reason (needed to reject)" style="margin-top:8px">' +
-      '<button class="btn small" data-ch="' + c.id + '" data-act="approve">Approve</button> ' +
-      '<button class="btn2 small" data-ch="' + c.id + '" data-act="reject">Reject</button>'
-    : "";
-  return '<div class="box"><h3>' + esc(c.chat) + '</h3><div class="muted">' + esc(c.title) + ' · ' +
-    c.members + ' members · Owner ' + c.owner + '<br>Status: <b>' + esc(c.status) + '</b>' +
-    (c.reject_reason ? '<br>Reason: ' + esc(c.reject_reason) : '') + '</div>' + btns + '</div>';
+async function viewAdmin() {
+  if (!ME.is_admin) { alertMsg("Admins only."); return; }
+  setTitle("Admin panel");
+  setMain(
+    '<div class="tabs" style="margin-top:14px">' +
+    tabBtn("overview", "Overview") + tabBtn("channels", "Channels") + tabBtn("campaigns", "Campaigns") +
+    tabBtn("payouts", "Payouts") + tabBtn("deposits", "Deposits") + tabBtn("rates", "Rates") +
+    '</div><div id="adm"></div>'
+  );
+  await adminTab(ADMIN_TAB);
 }
 
-function wdCard(w) {
-  const actions = w.status === "pending"
-    ? '<input id="tx' + w.id + '" placeholder="Transaction hash" style="margin-top:8px">' +
-      '<button class="btn small" data-wd="' + w.id + '" data-act="paid">Mark paid</button> ' +
-      '<button class="btn2 small" data-wd="' + w.id + '" data-act="reject">Reject and refund</button>'
-    : "";
-  return '<div class="box"><h3>#' + w.id + ' ' + esc(w.method) + '</h3><div class="muted">User ' +
-    w.user_id + ' · Requested $' + fm(w.amount_micro) + ' · Fee $' + fm(w.fee_micro) +
-    ' · Net to send $' + fm(w.amount_micro - w.fee_micro) + '<br>' + esc(w.address) +
-    '<br>Status: <b>' + esc(w.status) + '</b>' + (w.tx ? ' · tx ' + esc(w.tx) : '') + '</div>' + actions + '</div>';
+function tabBtn(key, label) {
+  return '<button class="' + (ADMIN_TAB === key ? "on" : "") + '" onclick="adminTab(&quot;' + key + '&quot;)">' + label + '</button>';
 }
 
-async function loadAdmin(fillRates) {
-  const d = await api("/api/admin/overview");
-  $("a-channels").innerHTML = d.channels.length ? d.channels.map(chCardAdmin).join("")
-    : '<p class="muted" style="padding:0 16px">No channel applications.</p>';
-  $("a-campaigns").innerHTML = d.campaigns.length ? d.campaigns.map(campCard).join("")
-    : '<p class="muted" style="padding:0 16px">No campaigns.</p>';
-  $("a-withdrawals").innerHTML = d.withdrawals.length ? d.withdrawals.map(wdCard).join("")
-    : '<p class="muted" style="padding:0 16px">No withdrawals.</p>';
-  if (fillRates) {
-    $("r-pub").value = d.config.pub;
-    $("r-click").value = d.config.click_pay;
-    $("r-cost").value = d.config.click_cost;
-    $("r-on").value = String(d.config.click_enabled);
-    $("r-min").value = d.config.min_members;
-  }
-}
-
-async function saveRates() {
+async function adminTab(name) {
+  ADMIN_TAB = name;
+  var tabs = document.querySelectorAll(".tabs button");
+  var keys = ["overview", "channels", "campaigns", "payouts", "deposits", "rates"];
+  tabs.forEach(function (b, i) { b.classList.toggle("on", keys[i] === name); });
   try {
-    await api("/api/admin/config", {
-      pub_cpm: $("r-pub").value,
-      click_pay: $("r-click").value,
-      click_cost: $("r-cost").value,
-      min_members: $("r-min").value,
-      click_enabled: $("r-on").value === "1"
-    });
-    alertMsg("Rates saved. They apply to new events only.");
+    if (name === "overview") await admOverview();
+    if (name === "channels") await admChannels();
+    if (name === "campaigns") await admCampaigns();
+    if (name === "payouts") await admPayouts();
+    if (name === "deposits") admDeposits();
+    if (name === "rates") await admRates();
   } catch (e) { alertMsg(e.message); }
 }
 
-async function adminDeposit() {
+async function admOverview() {
+  var d = await api("/api/admin/overview");
+  var pc = d.channels.filter(function (c) { return c.status === "pending"; }).length;
+  var ac = d.channels.filter(function (c) { return c.status === "approved"; }).length;
+  var pk = d.campaigns.filter(function (c) { return c.status === "pending"; }).length;
+  var ak = d.campaigns.filter(function (c) { return c.status === "active"; }).length;
+  var pw = d.withdrawals.filter(function (w) { return w.status === "pending"; }).length;
+  $("adm").innerHTML =
+    '<div class="grid2" style="margin-top:0">' +
+    '<div class="card"><div class="label">Channels to review</div><div class="val">' + pc + '</div></div>' +
+    '<div class="card"><div class="label">Approved channels</div><div class="val">' + ac + '</div></div>' +
+    '<div class="card"><div class="label">Campaigns to review</div><div class="val">' + pk + '</div></div>' +
+    '<div class="card"><div class="label">Active campaigns</div><div class="val">' + ak + '</div></div>' +
+    '<div class="card"><div class="label">Withdrawals pending</div><div class="val">' + pw + '</div></div>' +
+    '<div class="card"><div class="label">Min channel members</div><div class="val">' + d.config.min_members + '</div></div>' +
+    '</div>';
+}
+
+async function admChannels() {
+  var d = await api("/api/admin/overview");
+  $("adm").innerHTML = d.channels.length ? d.channels.map(function (c) {
+    var actions = c.status === "pending"
+      ? '<input id="rj' + c.id + '" placeholder="Rejection reason (needed to reject)" style="margin-top:8px">' +
+        '<button class="btn sm" onclick="admCh(' + c.id + ',&quot;approve&quot;)">Approve</button> ' +
+        '<button class="btn sm ghost" onclick="admCh(' + c.id + ',&quot;reject&quot;)">Reject</button>'
+      : "";
+    return '<div class="card"><h3>' + esc(c.chat) + '</h3><div class="muted">' + esc(c.title) + ' · ' + c.members +
+      ' members · Owner ' + c.owner + '<br>Status: <b>' + esc(c.status) + '</b>' +
+      (c.reject_reason ? '<br>Reason: ' + esc(c.reject_reason) : '') + '</div>' + actions + '</div>';
+  }).join("") : '<p class="muted">No channel applications.</p>';
+}
+
+async function admCh(id, action) {
   try {
-    await api("/api/admin/deposit", {
-      user_id: $("d-uid").value,
-      amount: $("d-amount").value,
-      tx: $("d-tx").value
-    });
+    var f = $("rj" + id);
+    await api("/api/admin/channel", { id: id, action: action, reason: f ? f.value : "" });
+    await admChannels();
+  } catch (e) { alertMsg(e.message); }
+}
+
+async function admCampaigns() {
+  var d = await api("/api/admin/overview");
+  $("adm").innerHTML = d.campaigns.length ? d.campaigns.map(function (c) {
+    var btns = "";
+    if (c.status === "pending") {
+      btns = '<button class="btn sm" onclick="admCamp(' + c.id + ',&quot;approve&quot;)">Approve</button> ' +
+        '<button class="btn sm ghost" onclick="admCamp(' + c.id + ',&quot;reject&quot;)">Reject and refund</button>';
+    } else if (c.status === "active") {
+      btns = '<button class="btn sm ghost" onclick="admCamp(' + c.id + ',&quot;pause&quot;)">Pause</button> ' +
+        '<button class="btn sm ghost" onclick="admCamp(' + c.id + ',&quot;close&quot;)">Close and refund</button>';
+    } else if (c.status === "paused") {
+      btns = '<button class="btn sm" onclick="admCamp(' + c.id + ',&quot;resume&quot;)">Resume</button> ' +
+        '<button class="btn sm ghost" onclick="admCamp(' + c.id + ',&quot;close&quot;)">Close and refund</button>';
+    }
+    return '<div class="card"><h3>#' + c.id + ' ' + esc(c.title) + '</h3><div class="muted">' +
+      esc(c.ad_type) + ' · ' + esc(c.target) + ' · ' + esc(c.countries) +
+      '<br>Budget ' + money(c.budget_micro) + ' · Spent ' + money(c.spent_micro) +
+      '<br>Advertiser ' + c.advertiser + ' · Status: <b>' + esc(c.status) + '</b></div>' + btns + '</div>';
+  }).join("") : '<p class="muted">No campaigns.</p>';
+}
+
+async function admCamp(id, action) {
+  try {
+    await api("/api/admin/campaign", { id: id, action: action });
+    await admCampaigns();
+  } catch (e) { alertMsg(e.message); }
+}
+
+async function admPayouts() {
+  var d = await api("/api/admin/overview");
+  $("adm").innerHTML = d.withdrawals.length ? d.withdrawals.map(function (w) {
+    var actions = w.status === "pending"
+      ? '<input id="tx' + w.id + '" placeholder="Transaction hash" style="margin-top:8px">' +
+        '<button class="btn sm" onclick="admWd(' + w.id + ',&quot;paid&quot;)">Mark paid</button> ' +
+        '<button class="btn sm ghost" onclick="admWd(' + w.id + ',&quot;reject&quot;)">Reject and refund</button>'
+      : "";
+    return '<div class="card"><h3>#' + w.id + ' ' + esc(w.method) + '</h3><div class="muted">User ' + w.user_id +
+      ' · Requested ' + money(w.amount_micro) + ' · Fee ' + money(w.fee_micro) +
+      ' · Net ' + money(w.amount_micro - w.fee_micro) + '<br>' + esc(w.address) +
+      '<br>Status: <b>' + esc(w.status) + '</b>' + (w.tx ? ' · tx ' + esc(w.tx) : '') + '</div>' + actions + '</div>';
+  }).join("") : '<p class="muted">No withdrawals.</p>';
+}
+
+async function admWd(id, action) {
+  try {
+    var f = $("tx" + id);
+    await api("/api/admin/withdrawal", { id: id, action: action, tx: action === "paid" && f ? f.value : "" });
+    await admPayouts();
+  } catch (e) { alertMsg(e.message); }
+}
+
+function admDeposits() {
+  $("adm").innerHTML =
+    '<div class="card"><h3>Credit a deposit</h3>' +
+    '<label>User ID</label><input id="a-uid" type="number">' +
+    '<label>Amount (USDT, minimum 50)</label><input id="a-amt" type="number" step="0.01">' +
+    '<label>Transaction hash</label><input id="a-tx">' +
+    '<button class="btn" onclick="admDeposit()">Credit</button></div>';
+}
+
+async function admDeposit() {
+  try {
+    await api("/api/admin/deposit", { user_id: $("a-uid").value, amount: $("a-amt").value, tx: $("a-tx").value });
     alertMsg("Deposit credited.");
   } catch (e) { alertMsg(e.message); }
 }
 
-document.addEventListener("click", async function (e) {
-  const t = e.target;
+async function admRates() {
+  var d = await api("/api/admin/overview");
+  var c = d.config;
+  $("adm").innerHTML =
+    '<div class="card"><h3>Reward rates (USDT)</h3>' +
+    '<label>Publisher receives per 1000 views (max 15)</label><input id="r-pub" type="number" step="0.01" value="' + c.pub + '">' +
+    '<label>Publisher receives per valid click</label><input id="r-click" type="number" step="0.01" value="' + c.click_pay + '">' +
+    '<label>Advertiser pays per valid click</label><input id="r-cost" type="number" step="0.01" value="' + c.click_cost + '">' +
+    '<label>Click rewards</label><select id="r-on"><option value="0"' + (c.click_enabled ? "" : " selected") + '>Off</option><option value="1"' + (c.click_enabled ? " selected" : "") + '>On</option></select>' +
+    '<label>Minimum channel members</label><input id="r-min" type="number" step="1" value="' + c.min_members + '">' +
+    '<button class="btn" onclick="admSaveRates()">Save rates</button>' +
+    '<p class="muted">Rates apply to new events only. Past earnings are not changed.</p></div>';
+}
 
-  const mode = t.closest("[data-mode]");
-  if (mode) { setMode(mode.dataset.mode); return; }
+async function admSaveRates() {
+  try {
+    await api("/api/admin/config", {
+      pub_cpm: $("r-pub").value, click_pay: $("r-click").value, click_cost: $("r-cost").value,
+      min_members: $("r-min").value, click_enabled: $("r-on").value === "1"
+    });
+    alertMsg("Rates saved.");
+  } catch (e) { alertMsg(e.message); }
+}
 
-  const nav = t.closest("#nav [data-v]");
-  if (nav) { showView(nav.dataset.v); return; }
-
-  const go = t.closest("[data-go]");
-  if (go) { showView(go.dataset.go); return; }
-
-  if (t.closest("#btn-code")) { return pubCode(); }
-  if (t.closest("#btn-verify")) { return pubVerify(); }
-  if (t.closest("#btn-rotate")) { return pubRotate(); }
-  if (t.closest("#btn-chcode")) { return chCode(); }
-  if (t.closest("#btn-chverify")) { return chVerify(); }
-  if (t.closest("#btn-withdraw")) { return withdraw(); }
-  if (t.closest("#btn-campaign")) { return createCampaign(); }
-  if (t.closest("#btn-credit")) { return adminDeposit(); }
-  if (t.closest("#btn-rates")) { return saveRates(); }
-
-  const ch = t.closest("[data-ch]");
-  if (ch) {
-    try {
-      const id = Number(ch.dataset.ch);
-      const reason = $("rj" + id) ? $("rj" + id).value : "";
-      await api("/api/admin/channel", { id: id, action: ch.dataset.act, reason: reason });
-      loadAdmin(false);
-    } catch (err) { alertMsg(err.message); }
-    return;
-  }
-
-  const camp = t.closest("[data-camp]");
-  if (camp) {
-    try {
-      await api("/api/admin/campaign", { id: Number(camp.dataset.camp), action: camp.dataset.act });
-      loadAdmin(false);
-    } catch (err) { alertMsg(err.message); }
-    return;
-  }
-
-  const wd = t.closest("[data-wd]");
-  if (wd) {
-    try {
-      const id = Number(wd.dataset.wd);
-      const tx = wd.dataset.act === "paid" ? $("tx" + id).value : "";
-      await api("/api/admin/withdrawal", { id: id, action: wd.dataset.act, tx: tx });
-      loadAdmin(false);
-    } catch (err) { alertMsg(err.message); }
-    return;
-  }
-});
-
-document.getElementById("c-type").addEventListener("change", showRate);
-
-loadMe()
-  .then(function () { renderNav(); showView("dash"); })
-  .catch(function (e) { alertMsg(e.message); });
+(async function start() {
+  try {
+    await loadMe();
+    renderDrawer();
+    await go("dash");
+  } catch (e) { alertMsg(e.message); }
+})();
 </script>
 </body>
 </html>`;
@@ -757,6 +897,7 @@ const MIN_WITHDRAW = 10 * M;
 const BTC_FEE = 2 * M;
 const HOLD_SECONDS = 7 * 86400;
 const MAX_AUTH_AGE = 86400;
+const REGION_GROUPS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"];
 
 const RATES = {
   view: 15 * M,
@@ -1096,6 +1237,7 @@ async function handleApi(request, url, env) {
   if (m === "GET" && p === "/api/channels/mine") return channelList(db, user);
   if (m === "POST" && p === "/api/channel/add") return channelAdd(await body(request), env, db, user);
   if (m === "POST" && p === "/api/channel/verify") return channelVerify(await body(request), env, db, user);
+  if (m === "POST" && p === "/api/channel/config") return channelConfig(await body(request), db, user);
   if (m === "GET" && p === "/api/campaigns/mine") return myCampaigns(db, user);
   if (m === "POST" && p === "/api/campaigns") return createCampaign(await body(request), db, user, device);
   if (m === "GET" && p === "/api/withdrawals") return myWithdrawals(db, user);
@@ -1204,7 +1346,8 @@ async function publisherRotate(b, db, user) {
 
 async function channelList(db, user) {
   const { results } = await db.prepare(
-    "SELECT id, chat, title, members, status, verify_code, reject_reason FROM channels WHERE owner=? ORDER BY id DESC"
+    "SELECT id, chat, title, display_name, tg_chat_id, members, status, verify_code, reject_reason, " +
+    "posts_per_day, post_times, teaser, regions FROM channels WHERE owner=? ORDER BY id DESC"
   ).bind(user.id).all();
   return json(results);
 }
@@ -1233,10 +1376,12 @@ async function channelAdd(b, env, db, user) {
     throw new Problem("This channel has " + members + " members. The minimum is " + cf.minMembers + ".", 400);
   }
 
+  const title = String(info.result.title || "");
   const code = "ADSC-" + randomHex(4).toUpperCase();
   await db.prepare(
-    "INSERT INTO channels (owner, chat, title, members, verify_code, status, created_at) VALUES (?,?,?,?,?,'unverified',?)"
-  ).bind(user.id, chat, String(info.result.title || ""), members, code, now()).run();
+    "INSERT INTO channels (owner, chat, title, display_name, tg_chat_id, members, verify_code, status, created_at) " +
+    "VALUES (?,?,?,?,?,?,?,'unverified',?)"
+  ).bind(user.id, chat, title, title, Number(info.result.id), members, code, now()).run();
   return json({ chat, code, status: "unverified", members });
 }
 
@@ -1259,6 +1404,31 @@ async function channelVerify(b, env, db, user) {
   await db.prepare("UPDATE channels SET status='pending', title=?, verified_at=? WHERE id=? AND status='unverified'")
     .bind(String(info.result.title || row.title || ""), now(), row.id).run();
   return json({ chat, status: "pending" });
+}
+
+async function channelConfig(b, db, user) {
+  const id = Number(b.id);
+  const row = await db.prepare("SELECT * FROM channels WHERE id=? AND owner=?").bind(id, user.id).first();
+  if (!row) throw new Problem("Channel not found.", 404);
+
+  const name = String(b.display_name || "").trim().slice(0, 60) || row.title || row.chat;
+  const posts = Number(b.posts_per_day);
+  if (![1, 2, 3].includes(posts)) throw new Problem("Choose 1, 2 or 3 posts per day.");
+
+  const times = [...new Set(Array.isArray(b.post_times) ? b.post_times.map(String) : [])].sort();
+  if (times.length !== posts) throw new Problem("Choose exactly " + posts + " posting time(s).");
+  if (!times.every(t => /^([01]\d|2[0-3]):(00|30)$/.test(t))) {
+    throw new Problem("Posting times must be on the half hour, like 09:30.");
+  }
+
+  const regions = [...new Set(Array.isArray(b.regions) ? b.regions.map(String) : [])]
+    .filter(r => REGION_GROUPS.includes(r));
+  if (!regions.length) throw new Problem("Choose at least one target audience.");
+
+  await db.prepare(
+    "UPDATE channels SET display_name=?, posts_per_day=?, post_times=?, teaser=?, regions=? WHERE id=? AND owner=?"
+  ).bind(name, posts, times.join(","), b.teaser ? 1 : 0, regions.join(","), id, user.id).run();
+  return json({ ok: true });
 }
 
 async function myCampaigns(db, user) {

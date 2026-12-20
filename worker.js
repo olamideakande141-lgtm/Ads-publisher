@@ -19,7 +19,7 @@ const PAGE = `<!DOCTYPE html>
   .hi { font-size: 12px; color: #AAB7CE; }
   .drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 80%; max-width: 320px; z-index: 30; padding: 18px;
     display: flex; flex-direction: column; background: linear-gradient(180deg, #0a2a4d, #0b1f3f 55%, #070B16);
-    border-right: 1px solid rgba(0,200,255,.4); transform: translateX(-105%); transition: transform .25s; }
+    border-right: 1px solid rgba(0,200,255,.4); transform: translateX(-105%); transition: transform .25s; overflow-y: auto; }
   .drawer.open { transform: none; }
   .dbg { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .25s; }
   .dbg.open { opacity: 1; pointer-events: auto; }
@@ -130,6 +130,10 @@ const PAGE = `<!DOCTYPE html>
   .opt .oi { font-size: 26px; margin-bottom: 6px; }
   .opt b { display: block; font-size: 14px; }
   .opt small { display: block; font-size: 11px; color: #AAB7CE; margin-top: 6px; line-height: 1.3; }
+  .chat { min-height: 60px; max-height: 360px; overflow-y: auto; margin-bottom: 8px; }
+  .bubble { padding: 10px 12px; border-radius: 16px; margin: 8px 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+  .bubble.me { background: linear-gradient(90deg, #168BFF, #873DFF); margin-left: 40px; }
+  .bubble.bot { background: rgba(0,200,255,.1); border: 1px solid rgba(0,200,255,.3); margin-right: 40px; }
   .hidden { display: none !important; }
   #diag { display: none; margin: 12px 16px; padding: 12px; border-radius: 14px; background: rgba(239,68,68,.15); border: 1px solid #EF4444; color: #fecaca; font-size: 13px; word-break: break-word; }
 </style>
@@ -272,8 +276,8 @@ function closeSheet() {
 
 function renderDrawer() {
   var items = MODE === "publisher"
-    ? [["dash", "Dashboard", "&#127968;"], ["monetize", "Monetize", "&#128250;"], ["withdraw", "Withdraw", "&#8599;"], ["faq", "FAQ", "?"]]
-    : [["dash", "Dashboard", "&#127968;"], ["create", "Create campaign", "&#128226;"], ["deposit", "Deposit", "&#128176;"], ["faq", "FAQ", "?"]];
+    ? [["dash", "Dashboard", "&#127968;"], ["monetize", "Monetize", "&#128250;"], ["withdraw", "Withdraw", "&#8599;"], ["referrals", "Referrals", "&#128101;"], ["ai", "AI Support", "&#129302;"], ["faq", "FAQ", "?"]]
+    : [["dash", "Dashboard", "&#127968;"], ["create", "Create campaign", "&#128226;"], ["deposit", "Deposit", "&#128176;"], ["referrals", "Referrals", "&#128101;"], ["ai", "AI Support", "&#129302;"], ["faq", "FAQ", "?"]];
   if (ME.is_admin) items.push(["admin", "Admin panel", "&#128737;"]);
   $("d-title").textContent = MODE === "publisher" ? "Publisher" : "Advertiser";
   $("d-switch").textContent = MODE === "publisher" ? "Switch to Advertiser" : "Switch to Publisher";
@@ -305,6 +309,8 @@ async function go(v, arg) {
     else if (v === "add-bot") viewAddBot();
     else if (v === "bot") await viewBot(arg);
     else if (v === "withdraw") await viewWithdraw();
+    else if (v === "referrals") await viewReferrals();
+    else if (v === "ai") viewAI();
     else if (v === "create") viewCreate();
     else if (v === "deposit") viewDeposit();
     else if (v === "faq") viewFaq();
@@ -661,6 +667,78 @@ async function withdraw() {
   } catch (e) { alertMsg(e.message); }
 }
 
+async function viewReferrals() {
+  setTitle("Referrals");
+  var r = await api("/api/referrals");
+  var linkHtml = r.link
+    ? '<div class="addr" id="ref-link">' + esc(r.link) + '</div><button class="btn" onclick="copyLink()">Copy link</button>'
+    : '<p class="muted">Your referral code is <code>ref_' + ME.id + '</code>. The admin has not set the Mini App link yet.</p>';
+  var list = r.list.length
+    ? r.list.map(function (x) {
+        var name = x.first_name || ("User " + x.referred_id);
+        var uname = x.username ? ' <span class="muted">@' + esc(x.username) + '</span>' : "";
+        var st = x.credited_at
+          ? '<span class="ok">Credited ' + money(x.reward_micro) + '</span>'
+          : '<span class="muted">Waiting for first approved campaign or bot verification</span>';
+        return '<div class="card"><h3>' + esc(name) + uname + '</h3><div class="muted">' + st + '</div></div>';
+      }).join("")
+    : '<p class="muted" style="padding:0 16px">No referrals yet.</p>';
+  setMain(
+    '<div class="card" style="margin-top:14px"><h3>Invite friends</h3>' +
+    '<p class="muted">You earn 1 USDT for each person who joins with your link. It is credited once their first campaign is approved or they verify a bot.</p>' +
+    linkHtml + '</div>' +
+    '<div class="grid2">' +
+    '<div class="card"><div class="ico">&#128101;</div><div class="label">Referred</div><div class="val">' + r.total + '</div></div>' +
+    '<div class="card"><div class="ico green">&#9989;</div><div class="label">Credited</div><div class="val">' + r.credited + '</div></div>' +
+    '<div class="card"><div class="ico gold">&#128176;</div><div class="label">Earned</div><div class="val">' + money(r.earned_micro) + '</div></div>' +
+    '<div class="card"><div class="ico purple">&#9203;</div><div class="label">Waiting</div><div class="val">' + r.pending + '</div></div>' +
+    '</div>' +
+    '<div class="sec">Your referrals</div>' + list
+  );
+}
+
+function copyLink() {
+  var t = $("ref-link").textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(t).then(function () { alertMsg("Link copied."); }, function () { alertMsg(t); });
+  } else {
+    alertMsg(t);
+  }
+}
+
+function viewAI() {
+  setTitle("AI Support");
+  setMain(
+    '<div class="card" style="margin-top:14px"><h3>Ask about Ads Network</h3>' +
+    '<p class="muted">Ask how to add a bot or channel, rates, deposits, withdrawals, campaigns, referrals or the admin panel.</p>' +
+    '<div class="chat" id="chat"></div>' +
+    '<label>Your question</label><textarea id="ai-q" rows="2" maxlength="500"></textarea>' +
+    '<button class="btn" onclick="askAI()">Send</button></div>'
+  );
+  addMsg("bot", "Hi, I am the Ads Network assistant. What would you like to know?");
+}
+
+function addMsg(who, text) {
+  var d = document.createElement("div");
+  d.className = "bubble " + (who === "me" ? "me" : "bot");
+  d.textContent = text;
+  $("chat").appendChild(d);
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+async function askAI() {
+  var q = $("ai-q").value.trim();
+  if (!q) return;
+  $("ai-q").value = "";
+  addMsg("me", q);
+  try {
+    var r = await api("/api/ai", { question: q });
+    addMsg("bot", r.answer);
+  } catch (e) {
+    addMsg("bot", e.message);
+  }
+}
+
 function viewCreate() {
   setTitle("Create campaign");
   setMain(
@@ -716,8 +794,9 @@ function viewFaq() {
   setMain(
     '<div class="card" style="margin-top:14px"><h3>How do I earn?</h3><p class="muted">Add your bot and verify it with the code in its About text. Your SDK key lets your bot show ads and pays 0.75 USDT per 1000 views. Channels with at least 200 members can be registered for review.</p></div>' +
     '<div class="card"><h3>When can I withdraw?</h3><p class="muted">Earnings are locked for 7 days, then move to your available balance. Minimum withdrawal is 10 USDT.</p></div>' +
+    '<div class="card"><h3>How do referrals pay?</h3><p class="muted">You earn 1 USDT when someone joins with your link and their first campaign is approved or they verify a bot.</p></div>' +
     '<div class="card"><h3>How do campaigns work?</h3><p class="muted">Advertisers pick a type and a budget. An admin approves the campaign before it is shown.</p></div>' +
-    '<div class="card"><h3>Need help?</h3><p class="muted">Contact @vinicius001jr on Telegram.</p></div>'
+    '<div class="card"><h3>Need help?</h3><p class="muted">Use AI Support in the menu, or contact @vinicius001jr on Telegram.</p></div>'
   );
 }
 
@@ -902,6 +981,8 @@ const MIN_WITHDRAW = 10 * M;
 const BTC_FEE = 2 * M;
 const HOLD_SECONDS = 7 * 86400;
 const MAX_AUTH_AGE = 86400;
+const REF_REWARD = 1 * M;
+const REF_WINDOW = 600;
 const REGION_GROUPS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"];
 
 const RATES = {
@@ -917,6 +998,47 @@ const CONFIG_DEFAULTS = {
   click_enabled: "0",
   min_channel_members: "200",
 };
+
+const KB = [
+  { k: ["add bot", "register bot", "my bot", "verify bot", "bot verification", "verification code", "about text"],
+    a: "To add a bot: open Monetize, tap +, choose Bot, enter your bot username, then get the verification code. Put that code in your bot's About text, wait a minute, and tap Verify. Once verified, your SDK key is shown once. Save it on your bot server only." },
+  { k: ["sdk", "api key", "integrate", "integration", "code", "sdk key"],
+    a: "Integrate the SDK on your bot's server using the SDK key from the bot's page. Never put the key in public or frontend code. If the key leaks, tap New SDK key on the bot page, which replaces the old key." },
+  { k: ["rate", "rates", "earn", "pay", "per 1000", "cpm", "how much", "views", "price"],
+    a: "Publishers earn 0.75 USDT per 1000 views. Advertisers pay 15 USDT per 1000 views, 15 USDT per 1000 channel subscribers, and 20 USDT per 1000 bot starts. The minimum campaign budget is 15 USDT." },
+  { k: ["withdraw", "withdrawal", "payout", "cash out", "get paid", "hold", "locked", "pending", "minimum withdraw"],
+    a: "Earnings are locked for 7 days, then move to your available balance. The minimum withdrawal is 10 USDT. USDT (BEP20) has no fee. Bitcoin has a 2 USDT fee. An admin reviews every withdrawal before payment." },
+  { k: ["deposit", "fund", "top up", "topup", "add money", "add balance", "ad balance"],
+    a: "The minimum deposit is 50 USDT. Send the payment to the address on the Deposit page, then contact @vinicius001jr with your Telegram ID and the transaction hash. An admin credits your balance after checking it." },
+  { k: ["channel", "subscriber", "subscribers", "200 members", "members"],
+    a: "To register a channel: make it public, add the bot as an administrator, and have at least 200 members. Tap Monetize, then +, then Channel. Add the verification code to the channel description, then tap Verify and submit. An admin must approve it before it can be used for ads." },
+  { k: ["campaign", "advert", "advertise", "ad campaign", "create ad", "approval", "approve", "budget"],
+    a: "To run an ad, open Create campaign, choose a type (views, channel subscribers or bot start), enter the target @username, title, text and budget (minimum 15 USDT). The budget is reserved from your ad balance. An admin approves the campaign before it goes live. Rejected or closed campaigns are refunded." },
+  { k: ["referral", "refer", "invite", "referrals", "friend"],
+    a: "Open Referrals to get your link. You earn 1 USDT for each person who joins with your link. It is credited once their first campaign is approved or they verify a bot. Referral credits are not paid before that." },
+  { k: ["admin", "admin panel", "administrator"],
+    a: "The Admin panel appears in the menu only for Telegram IDs listed in ADMIN_IDS on the server. Admins review channels, campaigns, withdrawals and deposits, and set reward rates." },
+  { k: ["mini app", "miniapp"],
+    a: "Mini App monetization is coming soon. For now you can monetize channels and bots." },
+  { k: ["help", "support", "contact", "problem", "error", "not working"],
+    a: "For help, contact @vinicius001jr on Telegram and include your Telegram ID and a short description of the problem." },
+  { k: ["hello", "hi", "hey", "start"],
+    a: "Hello. Ask me how to add a bot or channel, rates, deposits, withdrawals, campaigns, referrals, or the admin panel." }
+];
+
+function kbAnswer(question) {
+  var q = question.toLowerCase();
+  var best = null, bestScore = 0;
+  for (var i = 0; i < KB.length; i++) {
+    var score = 0;
+    for (var j = 0; j < KB[i].k.length; j++) {
+      if (q.indexOf(KB[i].k[j]) !== -1) score += KB[i].k[j].length;
+    }
+    if (score > bestScore) { bestScore = score; best = KB[i]; }
+  }
+  if (best) return best.a;
+  return "I can answer questions about adding bots and channels, rates, deposits, withdrawals, campaigns, referrals and the admin panel. For anything else, contact @vinicius001jr on Telegram.";
+}
 
 class Problem extends Error {
   constructor(msg, status = 400) { super(msg); this.status = status; }
@@ -1063,6 +1185,23 @@ async function publisherByKey(db, key) {
 async function signClick(env, cid, pid, vkey, day) {
   const sig = (await hmacHex(env.BOT_TOKEN, "click|" + [cid, pid, vkey, day].join("|"))).slice(0, 40);
   return [cid, pid, vkey, day, sig].join(".");
+}
+
+async function creditReferral(db, uid, reason) {
+  const r = await db.prepare("SELECT * FROM referrals WHERE referred_id=? AND credited_at IS NULL").bind(uid).first();
+  if (!r) return;
+  try {
+    await db.batch([
+      db.prepare(
+        "INSERT INTO ledger (user_id, amount_micro, kind, ref_key, available_at, created_at) VALUES (?,?,'referral',?,0,?)"
+      ).bind(r.referrer_id, REF_REWARD, "ref:" + uid, now()),
+      db.prepare(
+        "UPDATE referrals SET credited_at=?, reward_micro=?, reason=? WHERE referred_id=? AND credited_at IS NULL"
+      ).bind(now(), REF_REWARD, reason, uid),
+    ]);
+  } catch (e) {
+    // Already credited (unique ref_key). Nothing to do.
+  }
 }
 
 export default {
@@ -1220,7 +1359,8 @@ async function clickRoute(url, env) {
 }
 
 async function handleApi(request, url, env) {
-  const user = await verifyInitData(request.headers.get("X-Init-Data") || "", env.BOT_TOKEN);
+  const initData = request.headers.get("X-Init-Data") || "";
+  const user = await verifyInitData(initData, env.BOT_TOKEN);
   if (!user) throw new Problem("Open this app from Telegram.", 401);
 
   const db = env.DB;
@@ -1228,13 +1368,29 @@ async function handleApi(request, url, env) {
   const device = (request.headers.get("X-Device") || "").slice(0, 64);
   const isAdmin = admins(env).has(user.id);
 
+  const existed = await db.prepare("SELECT created_at FROM users WHERE tg_id=?").bind(user.id).first();
   await db.prepare(
     "INSERT INTO users (tg_id, first_name, username, created_at) VALUES (?,?,?,?) " +
     "ON CONFLICT(tg_id) DO UPDATE SET first_name=excluded.first_name, username=excluded.username"
   ).bind(user.id, user.first_name || "", user.username || null, now()).run();
 
+  const startParam = new URLSearchParams(initData).get("start_param") || "";
+  if (!existed && /^ref_\d+$/.test(startParam)) {
+    const rid = Number(startParam.slice(4));
+    if (rid !== user.id) {
+      const referrer = await db.prepare("SELECT tg_id FROM users WHERE tg_id=?").bind(rid).first();
+      if (referrer) {
+        await db.prepare(
+          "INSERT OR IGNORE INTO referrals (referred_id, referrer_id, created_at) VALUES (?,?,?)"
+        ).bind(user.id, rid, now()).run();
+      }
+    }
+  }
+
   if (m === "GET" && p === "/api/me") return meRoute(db, user, env, isAdmin);
   if (m === "GET" && p === "/api/stats") return statsRoute(db, user);
+  if (m === "GET" && p === "/api/referrals") return referralsRoute(db, user, env);
+  if (m === "POST" && p === "/api/ai") return aiRoute(await body(request));
   if (m === "GET" && p === "/api/publishers") return publisherList(db, user);
   if (m === "POST" && p === "/api/publisher/add") return publisherAdd(await body(request), db, user);
   if (m === "POST" && p === "/api/publisher/verify") return publisherVerify(await body(request), db, user);
@@ -1275,6 +1431,33 @@ async function meRoute(db, user, env, isAdmin) {
       matched: isAdmin,
     },
   });
+}
+
+async function referralsRoute(db, user, env) {
+  const s = await db.prepare(
+    "SELECT COUNT(*) AS n, SUM(CASE WHEN credited_at IS NOT NULL THEN 1 ELSE 0 END) AS c, " +
+    "COALESCE(SUM(reward_micro),0) AS e FROM referrals WHERE referrer_id=?"
+  ).bind(user.id).first();
+  const { results } = await db.prepare(
+    "SELECT r.referred_id, r.created_at, r.credited_at, r.reward_micro, u.first_name, u.username " +
+    "FROM referrals r LEFT JOIN users u ON u.tg_id=r.referred_id " +
+    "WHERE r.referrer_id=? ORDER BY r.created_at DESC LIMIT 100"
+  ).bind(user.id).all();
+  const credited = s.c || 0;
+  return json({
+    link: env.MINI_APP_LINK ? env.MINI_APP_LINK + "?startapp=ref_" + user.id : "",
+    total: s.n,
+    credited: credited,
+    pending: s.n - credited,
+    earned_micro: s.e,
+    list: results,
+  });
+}
+
+async function aiRoute(b) {
+  const q = String(b.question || "").trim().slice(0, 500);
+  if (!q) throw new Problem("Type a question first.");
+  return json({ answer: kbAnswer(q) });
 }
 
 async function statsRoute(db, user) {
@@ -1340,6 +1523,7 @@ async function publisherVerify(b, db, user) {
   const key = randomHex(24);
   await db.prepare("UPDATE publishers SET verified=1, key_hash=? WHERE id=?")
     .bind(await sha256Hex(key), row.id).run();
+  await creditReferral(db, user.id, "bot_verified");
   return json({ bot, verified: true, key });
 }
 
@@ -1588,6 +1772,7 @@ async function adminCampaign(b, db) {
     ).bind(c.advertiser, refund, "refund:camp:" + id, now()));
   }
   await db.batch(stmts);
+  if (b.action === "approve") await creditReferral(db, c.advertiser, "first_campaign");
   return json({ ok: true });
 }
 

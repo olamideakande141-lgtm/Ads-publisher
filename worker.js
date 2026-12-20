@@ -3,7 +3,7 @@ const PAGE = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AdsPublisher</title>
+<title>Ads Network</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; }
@@ -67,7 +67,7 @@ const PAGE = `<!DOCTYPE html>
 <body>
 
 <div class="top">
-  <span class="brand">AdsPublisher</span>
+  <span class="brand">Ads Network</span>
   <span>
     <span class="hi" id="hi"></span>
     <button class="adm hidden" id="admin-btn" data-go="admin">Admin</button>
@@ -83,7 +83,7 @@ const PAGE = `<!DOCTYPE html>
 <section id="v-monetize" class="view hidden">
   <div class="box">
     <h3>Add your bot</h3>
-    <p class="muted">Publishers earn 0.75 USDT per 1000 views. Put the verification code in your bot's About text, then tap Verify.</p>
+    <p class="muted">Publishers earn for every verified view. Put the verification code in your bot's About text, then tap Verify.</p>
     <label>Your bot username</label>
     <input id="p-bot" placeholder="@yourbot">
     <button class="btn" id="btn-code">Get verification code</button>
@@ -93,6 +93,18 @@ const PAGE = `<!DOCTYPE html>
   </div>
   <div class="sec">Your bots</div>
   <div id="p-list"></div>
+
+  <div class="box">
+    <h3>Register a channel</h3>
+    <p class="muted">Channels need at least 200 members. Add the bot as an administrator of your channel first. The member count is what Telegram reports and does not prove that every subscriber is genuine.</p>
+    <label>Channel username</label>
+    <input id="ch-name" placeholder="@yourchannel">
+    <button class="btn" id="btn-chcode">Get verification code</button>
+    <button class="btn2" id="btn-chverify">Verify and submit</button>
+    <div id="ch-msg" class="muted" style="margin-top:10px"></div>
+  </div>
+  <div class="sec">Your channels</div>
+  <div id="ch-list"></div>
 </section>
 
 <section id="v-withdraw" class="view hidden">
@@ -167,7 +179,7 @@ const PAGE = `<!DOCTYPE html>
 </section>
 
 <section id="v-faq" class="view hidden">
-  <div class="box"><h3>How do I earn?</h3><p class="muted">Add your bot, put the verification code in its About text, then verify. Your SDK key lets your bot show ads and pays 0.75 USDT per 1000 views.</p></div>
+  <div class="box"><h3>How do I earn?</h3><p class="muted">Add your bot, put the verification code in its About text, then verify. Your SDK key lets your bot show ads and pays 0.75 USDT per 1000 views. Channels with at least 200 members can also be registered for review.</p></div>
   <div class="box"><h3>When can I withdraw?</h3><p class="muted">Earnings are locked for 7 days, then move to your available balance. Minimum withdrawal is 10 USDT.</p></div>
   <div class="box"><h3>How do campaigns work?</h3><p class="muted">Advertisers pick a type and a budget. An admin approves the campaign, then it is shown to publisher bots.</p></div>
   <div class="box"><h3>Need help?</h3><p class="muted">Contact @vinicius001jr on Telegram.</p></div>
@@ -184,6 +196,28 @@ const PAGE = `<!DOCTYPE html>
     <input id="d-tx">
     <button class="btn" id="btn-credit">Credit</button>
   </div>
+
+  <div class="sec">Reward rates (USDT)</div>
+  <div class="box">
+    <label>Publisher receives per 1000 views (max 15)</label>
+    <input id="r-pub" type="number" step="0.01">
+    <label>Publisher receives per valid click</label>
+    <input id="r-click" type="number" step="0.01">
+    <label>Advertiser pays per valid click (must be at least the publisher amount)</label>
+    <input id="r-cost" type="number" step="0.01">
+    <label>Click rewards</label>
+    <select id="r-on">
+      <option value="0">Off</option>
+      <option value="1">On</option>
+    </select>
+    <label>Minimum channel members</label>
+    <input id="r-min" type="number" step="1">
+    <button class="btn" id="btn-rates">Save rates</button>
+    <p class="muted">Rates apply to new events only. Past earnings are not changed.</p>
+  </div>
+
+  <div class="sec">Channel applications</div>
+  <div id="a-channels"></div>
   <div class="sec">Campaigns</div>
   <div id="a-campaigns"></div>
   <div class="sec">Withdrawals</div>
@@ -191,6 +225,8 @@ const PAGE = `<!DOCTYPE html>
 </section>
 
 <nav class="nav" id="nav"></nav>
+
+<div id="ad-screen" class="hidden"></div>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -282,7 +318,7 @@ function showView(v) {
   if (v === "withdraw") loadWithdraw();
   if (v === "create") showRate();
   if (v === "deposit") loadDeposit();
-  if (v === "admin") loadAdmin();
+  if (v === "admin") loadAdmin(true);
 }
 
 async function loadDash() {
@@ -291,7 +327,7 @@ async function loadDash() {
   if (MODE === "publisher") {
     html += '<div class="hero"><span class="badge">Publisher command center</span>' +
       '<h1>Grow, monetize, withdraw.</h1>' +
-      '<p>Your bots, earnings, and withdrawals in one place.</p>' +
+      '<p>Your bots, channels, earnings, and withdrawals in one place.</p>' +
       '<button class="cta" data-go="monetize">Monetize more</button></div>';
     html += '<div class="box"><div class="ico">💵</div><div class="label">Available balance</div>' +
       '<div class="val">$' + fm(ME.available_micro) + '</div>' +
@@ -350,6 +386,7 @@ async function loadMonetize() {
       : 'Not verified. Code: <code>' + esc(p.verify_code) + '</code>';
     return '<div class="box"><h3>' + esc(p.bot_username) + '</h3><div class="muted">' + status + '</div></div>';
   }).join("") : '<p class="muted" style="padding:0 16px">No bots yet.</p>';
+  await loadChannels();
 }
 
 async function pubCode() {
@@ -375,6 +412,38 @@ async function pubRotate() {
   try {
     const r = await api("/api/publisher/rotate", { bot: botInput() });
     $("p-msg").innerHTML = "New key (the old key stops working now): <code>" + esc(r.key) + "</code>";
+  } catch (e) { alertMsg(e.message); }
+}
+
+async function loadChannels() {
+  const list = await api("/api/channels/mine");
+  $("ch-list").innerHTML = list.length ? list.map(function (c) {
+    let st;
+    if (c.status === "approved") st = '<span class="ok">Approved</span>';
+    else if (c.status === "rejected") st = '<b>Rejected</b>: ' + esc(c.reject_reason);
+    else if (c.status === "unverified") st = 'Not verified yet. Code: <code>' + esc(c.verify_code) + '</code>';
+    else st = 'Waiting for admin review';
+    return '<div class="box"><h3>' + esc(c.chat) + '</h3><div class="muted">' + esc(c.title) +
+      ' · ' + c.members + ' members<br>' + st + '</div></div>';
+  }).join("") : '<p class="muted" style="padding:0 16px">No channels yet.</p>';
+}
+
+async function chCode() {
+  try {
+    const r = await api("/api/channel/add", { chat: $("ch-name").value });
+    $("ch-msg").innerHTML = "Add this code to your channel description: <code>" + esc(r.code) +
+      "</code><br>Then tap Verify and submit.";
+    loadChannels();
+  } catch (e) { alertMsg(e.message); }
+}
+
+async function chVerify() {
+  try {
+    const r = await api("/api/channel/verify", { chat: $("ch-name").value });
+    $("ch-msg").innerHTML = r.status === "approved"
+      ? "This channel is already approved."
+      : "Submitted. An admin will review it.";
+    loadChannels();
   } catch (e) { alertMsg(e.message); }
 }
 
@@ -448,6 +517,19 @@ function campCard(c) {
     '<br>Advertiser ' + c.advertiser + ' · Status: <b>' + esc(c.status) + '</b></div>' + btns + '</div>';
 }
 
+function chCardAdmin(c) {
+  const btns = c.status === "pending"
+    ? '<input id="rj' + c.id + '" placeholder="Rejection reason (needed to reject)" style="margin-top:8px">' +
+      '<button class="btn small" data-ch="' + c.id + '" data-act="approve">Approve</button> ' +
+      '<button class="btn2 small" data-ch="' + c.id + '" data-act="reject">Reject</button>'
+    : "";
+  return '<div class="box"><h3>' + esc(c.chat) + '</h3><div class="muted">' + esc(c.title) + ' · ' +
+    c.members + ' members · Owner ' + c.owner + '<br>Status: <b>' + esc(c.status) + '</b>' +
+    (c.reject_reason ? '<br>Reason: ' + esc(c.reject_reason) : '') + '</div>' + btns + '</div>';
+}
+
+wdCardPlaceholder = null;
+
 function wdCard(w) {
   const actions = w.status === "pending"
     ? '<input id="tx' + w.id + '" placeholder="Transaction hash" style="margin-top:8px">' +
@@ -460,12 +542,34 @@ function wdCard(w) {
     '<br>Status: <b>' + esc(w.status) + '</b>' + (w.tx ? ' · tx ' + esc(w.tx) : '') + '</div>' + actions + '</div>';
 }
 
-async function loadAdmin() {
+async function loadAdmin(fillRates) {
   const d = await api("/api/admin/overview");
+  $("a-channels").innerHTML = d.channels.length ? d.channels.map(chCardAdmin).join("")
+    : '<p class="muted" style="padding:0 16px">No channel applications.</p>';
   $("a-campaigns").innerHTML = d.campaigns.length ? d.campaigns.map(campCard).join("")
     : '<p class="muted" style="padding:0 16px">No campaigns.</p>';
   $("a-withdrawals").innerHTML = d.withdrawals.length ? d.withdrawals.map(wdCard).join("")
     : '<p class="muted" style="padding:0 16px">No withdrawals.</p>';
+  if (fillRates) {
+    $("r-pub").value = d.config.pub;
+    $("r-click").value = d.config.click_pay;
+    $("r-cost").value = d.config.click_cost;
+    $("r-on").value = String(d.config.click_enabled);
+    $("r-min").value = d.config.min_members;
+  }
+}
+
+async function saveRates() {
+  try {
+    await api("/api/admin/config", {
+      pub_cpm: $("r-pub").value,
+      click_pay: $("r-click").value,
+      click_cost: $("r-cost").value,
+      min_members: $("r-min").value,
+      click_enabled: $("r-on").value === "1"
+    });
+    alertMsg("Rates saved. They apply to new events only.");
+  } catch (e) { alertMsg(e.message); }
 }
 
 async function adminDeposit() {
@@ -491,19 +595,32 @@ document.addEventListener("click", async function (e) {
   const go = t.closest("[data-go]");
   if (go) { showView(go.dataset.go); return; }
 
-  const id = t.closest("#btn-code");
-  if (id) { return pubCode(); }
+  if (t.closest("#btn-code")) { return pubCode(); }
   if (t.closest("#btn-verify")) { return pubVerify(); }
   if (t.closest("#btn-rotate")) { return pubRotate(); }
+  if (t.closest("#btn-chcode")) { return chCode(); }
+  if (t.closest("#btn-chverify")) { return chVerify(); }
   if (t.closest("#btn-withdraw")) { return withdraw(); }
   if (t.closest("#btn-campaign")) { return createCampaign(); }
   if (t.closest("#btn-credit")) { return adminDeposit(); }
+  if (t.closest("#btn-rates")) { return saveRates(); }
+
+  const ch = t.closest("[data-ch]");
+  if (ch) {
+    try {
+      const id = Number(ch.dataset.ch);
+      const reason = $("rj" + id) ? $("rj" + id).value : "";
+      await api("/api/admin/channel", { id: id, action: ch.dataset.act, reason: reason });
+      loadAdmin(false);
+    } catch (err) { alertMsg(err.message); }
+    return;
+  }
 
   const camp = t.closest("[data-camp]");
   if (camp) {
     try {
       await api("/api/admin/campaign", { id: Number(camp.dataset.camp), action: camp.dataset.act });
-      loadAdmin();
+      loadAdmin(false);
     } catch (err) { alertMsg(err.message); }
     return;
   }
@@ -514,7 +631,7 @@ document.addEventListener("click", async function (e) {
       const id = Number(wd.dataset.wd);
       const tx = wd.dataset.act === "paid" ? $("tx" + id).value : "";
       await api("/api/admin/withdrawal", { id: id, action: wd.dataset.act, tx: tx });
-      loadAdmin();
+      loadAdmin(false);
     } catch (err) { alertMsg(err.message); }
     return;
   }
@@ -544,7 +661,13 @@ const RATES = {
   bot_start: 20 * M,
 };
 
-const PUB_VIEW_MICRO = 750;
+const CONFIG_DEFAULTS = {
+  pub_cpm_micro: "750000",
+  click_micro: "0",
+  click_cost_micro: "0",
+  click_enabled: "0",
+  min_channel_members: "200",
+};
 
 class Problem extends Error {
   constructor(msg, status = 400) { super(msg); this.status = status; }
@@ -556,6 +679,7 @@ function json(data, status = 200) {
 
 function now() { return Math.floor(Date.now() / 1000); }
 function today() { return new Date().toISOString().slice(0, 10); }
+function isoDaysAgo(n) { return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10); }
 
 function admins(env) {
   return new Set((env.ADMIN_IDS || "").split(",").map(s => Number(s.trim())).filter(Boolean));
@@ -614,10 +738,45 @@ async function sumAvailable(db, uid, t) {
   return r.s;
 }
 
+async function getConfig(db) {
+  const { results } = await db.prepare("SELECT key, value FROM platform_config").all();
+  const c = { ...CONFIG_DEFAULTS };
+  for (const r of results) c[r.key] = r.value;
+  return {
+    pubCpm: Number(c.pub_cpm_micro),
+    pubView: Math.floor(Number(c.pub_cpm_micro) / 1000),
+    clickPay: Number(c.click_micro),
+    clickCost: Number(c.click_cost_micro),
+    clickEnabled: c.click_enabled === "1",
+    minMembers: Number(c.min_channel_members),
+  };
+}
+
+async function tgApi(env, method, params) {
+  const r = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/" + method, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params || {}),
+  });
+  return r.json();
+}
+
+async function notify(env, uid, text) {
+  try { await tgApi(env, "sendMessage", { chat_id: uid, text: text }); } catch (e) {}
+}
+
 function normBot(raw) {
   const s = String(raw || "").trim().replace(/^@/, "");
   if (!/^[A-Za-z0-9_]{5,32}$/.test(s) || !/bot$/i.test(s)) {
     throw new Problem("Enter your bot username, like @mybot.");
+  }
+  return "@" + s;
+}
+
+function normChannel(raw) {
+  const s = String(raw || "").trim().replace(/^@/, "");
+  if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(s) || /bot$/i.test(s)) {
+    throw new Problem("Enter the channel username, like @mychannel.");
   }
   return "@" + s;
 }
@@ -652,6 +811,11 @@ async function publisherByKey(db, key) {
     .bind(await sha256Hex(String(key))).first();
 }
 
+async function signClick(env, cid, pid, vkey, day) {
+  const sig = (await hmacHex(env.BOT_TOKEN, "click|" + [cid, pid, vkey, day].join("|"))).slice(0, 40);
+  return [cid, pid, vkey, day, sig].join(".");
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -659,6 +823,7 @@ export default {
       if (url.pathname === "/") {
         return new Response(PAGE, { headers: { "Content-Type": "text/html; charset=utf-8" } });
       }
+      if (url.pathname.startsWith("/r/") && request.method === "GET") return await clickRoute(url, env);
       if (url.pathname === "/sdk/ad" && request.method === "GET") return await sdkAd(url, env);
       if (url.pathname === "/sdk/impression" && request.method === "POST") return await sdkImpression(request, env);
       if (url.pathname.startsWith("/api/")) return await handleApi(request, url, env);
@@ -688,14 +853,15 @@ async function sdkAd(url, env) {
     "AND (c.countries='ALL' OR instr(',' || c.countries || ',', ',' || ? || ',') > 0) " +
     "AND NOT EXISTS (SELECT 1 FROM impressions i WHERE i.ad_id=c.id AND i.viewer_key=? AND i.day=?) " +
     "AND (SELECT COALESCE(SUM(i2.cost_micro),0) FROM impressions i2 WHERE i2.ad_id=c.id AND i2.day=?) " +
+    "+ (SELECT COALESCE(SUM(k.cost_micro),0) FROM clicks k WHERE k.campaign_id=c.id AND k.day=?) " +
     "+ (c.cpm_micro/1000) <= c.daily_micro " +
     "ORDER BY RANDOM() LIMIT 1"
-  ).bind(country, vkey, day, day).first();
+  ).bind(country, vkey, day, day, day).first();
 
   if (!ad) return json({ ad: null });
 
-  const link = "https://t.me/" + ad.target.slice(1);
   const token = await hmacHex(env.BOT_TOKEN, ad.id + "|" + pub.id + "|" + viewer + "|" + day);
+  const link = url.origin + "/r/" + (await signClick(env, ad.id, pub.id, vkey, day));
   return json({ ad: { id: ad.id, title: ad.title, body: ad.body, image: ad.image, url: link, token } });
 }
 
@@ -717,6 +883,7 @@ async function sdkImpression(request, env) {
     .bind(adId).first();
   if (!camp) return json({ counted: false, reason: "inactive" });
 
+  const cf = await getConfig(db);
   const cost = Math.floor(camp.cpm_micro / 1000);
   const vkey = await sha256Hex(pub.id + ":" + viewer);
   const seen = await db.prepare("SELECT 1 FROM impressions WHERE ad_id=? AND viewer_key=? AND day=?")
@@ -728,8 +895,9 @@ async function sdkImpression(request, env) {
       db.prepare(
         "UPDATE campaigns SET spent_micro = spent_micro + ? WHERE id=? AND status='active' " +
         "AND spent_micro + ? <= budget_micro " +
-        "AND (SELECT COALESCE(SUM(cost_micro),0) FROM impressions WHERE ad_id=? AND day=?) + ? <= daily_micro"
-      ).bind(cost, adId, cost, adId, day, cost),
+        "AND (SELECT COALESCE(SUM(cost_micro),0) FROM impressions WHERE ad_id=? AND day=?) " +
+        "+ (SELECT COALESCE(SUM(cost_micro),0) FROM clicks WHERE campaign_id=? AND day=?) + ? <= daily_micro"
+      ).bind(cost, adId, cost, adId, day, adId, day, cost),
       db.prepare(
         "INSERT INTO impressions (ad_id, viewer_key, day, publisher_id, cost_micro, created_at) " +
         "SELECT ?, ?, ?, ?, ?, ? WHERE changes()>0"
@@ -737,13 +905,72 @@ async function sdkImpression(request, env) {
       db.prepare(
         "INSERT INTO ledger (user_id, amount_micro, kind, ref_key, available_at, created_at) " +
         "SELECT ?, ?, 'earning', ?, ?, ? WHERE changes()>0"
-      ).bind(pub.owner, PUB_VIEW_MICRO, "earn:" + adId + ":" + vkey + ":" + day, now() + HOLD_SECONDS, now()),
+      ).bind(pub.owner, cf.pubView, "earn:" + adId + ":" + vkey + ":" + day, now() + HOLD_SECONDS, now()),
     ]);
     return json({ counted: res[1].meta.changes === 1 });
   } catch (e) {
     if (/UNIQUE|constraint/i.test(String(e))) return json({ counted: false, reason: "already" });
     throw e;
   }
+}
+
+async function clickRoute(url, env) {
+  const parts = url.pathname.slice(3).split(".");
+  if (parts.length !== 5) return new Response("Invalid link.", { status: 400 });
+  const [cid, pid, vkey, day, sig] = parts;
+  const want = (await hmacHex(env.BOT_TOKEN, "click|" + [cid, pid, vkey, day].join("|"))).slice(0, 40);
+  if (sig !== want) return new Response("Invalid link.", { status: 403 });
+
+  const db = env.DB;
+  const camp = await db.prepare("SELECT * FROM campaigns WHERE id=?").bind(Number(cid)).first();
+  if (!camp) return new Response("Not found.", { status: 404 });
+  const dest = "https://t.me/" + camp.target.slice(1);
+
+  const pub = await db.prepare("SELECT id FROM publishers WHERE id=? AND verified=1").bind(Number(pid)).first();
+  if (!pub || camp.status !== "active" || day < isoDaysAgo(7) || day > today()) {
+    return Response.redirect(dest, 302);
+  }
+
+  const dup = await db.prepare("SELECT 1 FROM clicks WHERE campaign_id=? AND publisher_id=? AND viewer_key=? AND day=?")
+    .bind(camp.id, pub.id, vkey, day).first();
+  if (dup) return Response.redirect(dest, 302);
+
+  const cf = await getConfig(db);
+  const cost = cf.clickEnabled ? cf.clickCost : 0;
+  const pay = cf.clickEnabled ? cf.clickPay : 0;
+  try {
+    if (cost > 0) {
+      const stmts = [
+        db.prepare(
+          "UPDATE campaigns SET spent_micro = spent_micro + ? WHERE id=? AND status='active' " +
+          "AND spent_micro + ? <= budget_micro " +
+          "AND (SELECT COALESCE(SUM(cost_micro),0) FROM impressions WHERE ad_id=? AND day=?) " +
+          "+ (SELECT COALESCE(SUM(cost_micro),0) FROM clicks WHERE campaign_id=? AND day=?) + ? <= daily_micro"
+        ).bind(cost, camp.id, cost, camp.id, day, camp.id, day, cost),
+        db.prepare(
+          "INSERT INTO clicks (campaign_id, publisher_id, viewer_key, day, cost_micro, created_at) " +
+          "SELECT ?, ?, ?, ?, ?, ? WHERE changes()>0"
+        ).bind(camp.id, pub.id, vkey, day, cost, now()),
+      ];
+      if (pay > 0) {
+        stmts.push(db.prepare(
+          "INSERT INTO ledger (user_id, amount_micro, kind, ref_key, available_at, created_at) " +
+          "SELECT ?, ?, 'earning', ?, ?, ? WHERE changes()>0"
+        ).bind(
+          (await db.prepare("SELECT owner FROM publishers WHERE id=?").bind(pub.id).first()).owner,
+          pay, "click:" + camp.id + ":" + vkey + ":" + day, now() + HOLD_SECONDS, now()
+        ));
+      }
+      await db.batch(stmts);
+    } else {
+      await db.prepare(
+        "INSERT INTO clicks (campaign_id, publisher_id, viewer_key, day, cost_micro, created_at) VALUES (?,?,?,?,0,?)"
+      ).bind(camp.id, pub.id, vkey, day, now()).run();
+    }
+  } catch (e) {
+    if (!/UNIQUE|constraint/i.test(String(e))) throw e;
+  }
+  return Response.redirect(dest, 302);
 }
 
 async function handleApi(request, url, env) {
@@ -766,6 +993,9 @@ async function handleApi(request, url, env) {
   if (m === "POST" && p === "/api/publisher/add") return publisherAdd(await body(request), db, user);
   if (m === "POST" && p === "/api/publisher/verify") return publisherVerify(await body(request), db, user);
   if (m === "POST" && p === "/api/publisher/rotate") return publisherRotate(await body(request), db, user);
+  if (m === "GET" && p === "/api/channels/mine") return channelList(db, user);
+  if (m === "POST" && p === "/api/channel/add") return channelAdd(await body(request), env, db, user);
+  if (m === "POST" && p === "/api/channel/verify") return channelVerify(await body(request), env, db, user);
   if (m === "GET" && p === "/api/campaigns/mine") return myCampaigns(db, user);
   if (m === "POST" && p === "/api/campaigns") return createCampaign(await body(request), db, user, device);
   if (m === "GET" && p === "/api/withdrawals") return myWithdrawals(db, user);
@@ -773,7 +1003,7 @@ async function handleApi(request, url, env) {
 
   if (p.startsWith("/api/admin/")) {
     if (!isAdmin) throw new Problem("Admins only.", 403);
-    return adminRoute(request, url, db);
+    return adminRoute(request, url, db, env);
   }
   return json({ error: "Not found" }, 404);
 }
@@ -872,6 +1102,65 @@ async function publisherRotate(b, db, user) {
   return json({ bot, key });
 }
 
+async function channelList(db, user) {
+  const { results } = await db.prepare(
+    "SELECT id, chat, title, members, status, verify_code, reject_reason FROM channels WHERE owner=? ORDER BY id DESC"
+  ).bind(user.id).all();
+  return json(results);
+}
+
+async function channelAdd(b, env, db, user) {
+  const chat = normChannel(b.chat);
+  const existing = await db.prepare("SELECT * FROM channels WHERE chat=?").bind(chat).first();
+  if (existing) {
+    if (existing.owner !== user.id) throw new Problem("This channel is registered to another account.", 409);
+    return json({ chat, code: existing.verify_code, status: existing.status, members: existing.members });
+  }
+
+  const info = await tgApi(env, "getChat", { chat_id: chat });
+  if (!info.ok) throw new Problem("Channel not found. Make it public, then try again.", 400);
+
+  const botId = Number(env.BOT_TOKEN.split(":")[0]);
+  const bm = await tgApi(env, "getChatMember", { chat_id: chat, user_id: botId });
+  if (!bm.ok || !["administrator", "creator"].includes(bm.result.status)) {
+    throw new Problem("Add the bot as an administrator of your channel first, then try again.", 400);
+  }
+
+  const cnt = await tgApi(env, "getChatMemberCount", { chat_id: chat });
+  const members = cnt.ok ? Number(cnt.result) : 0;
+  const cf = await getConfig(db);
+  if (members < cf.minMembers) {
+    throw new Problem("This channel has " + members + " members. The minimum is " + cf.minMembers + ".", 400);
+  }
+
+  const code = "ADSC-" + randomHex(4).toUpperCase();
+  await db.prepare(
+    "INSERT INTO channels (owner, chat, title, members, verify_code, status, created_at) VALUES (?,?,?,?,?,'unverified',?)"
+  ).bind(user.id, chat, String(info.result.title || ""), members, code, now()).run();
+  return json({ chat, code, status: "unverified", members });
+}
+
+async function channelVerify(b, env, db, user) {
+  const chat = normChannel(b.chat);
+  const row = await db.prepare("SELECT * FROM channels WHERE chat=? AND owner=?").bind(chat, user.id).first();
+  if (!row) throw new Problem("Add your channel first.", 404);
+  if (row.status === "approved") return json({ chat, status: "approved" });
+  if (row.status === "pending") return json({ chat, status: "pending" });
+  if (row.status === "rejected") throw new Problem("This channel was rejected: " + row.reject_reason, 400);
+
+  const info = await tgApi(env, "getChat", { chat_id: chat });
+  if (!info.ok) throw new Problem("Could not read the channel. Check the bot is still an administrator.", 400);
+  const desc = String(info.result.description || "");
+  if (desc.indexOf(row.verify_code) === -1) {
+    throw new Problem("Code not found in the channel description. Put " + row.verify_code +
+      " in it, wait a moment, then tap Verify.", 400);
+  }
+
+  await db.prepare("UPDATE channels SET status='pending', title=?, verified_at=? WHERE id=? AND status='unverified'")
+    .bind(String(info.result.title || row.title || ""), now(), row.id).run();
+  return json({ chat, status: "pending" });
+}
+
 async function myCampaigns(db, user) {
   const { results } = await db.prepare(
     "SELECT id, ad_type, target, title, countries, cpm_micro, budget_micro, daily_micro, spent_micro, status " +
@@ -962,19 +1251,34 @@ async function withdraw(b, db, user) {
   return json({ ok: true });
 }
 
-async function adminRoute(request, url, db) {
+async function adminRoute(request, url, db, env) {
   const p = url.pathname, m = request.method;
   if (m === "GET" && p === "/api/admin/overview") return adminOverview(db);
   if (m === "POST" && p === "/api/admin/campaign") return adminCampaign(await body(request), db);
   if (m === "POST" && p === "/api/admin/deposit") return adminDepositRoute(await body(request), db);
   if (m === "POST" && p === "/api/admin/withdrawal") return adminWithdrawal(await body(request), db);
+  if (m === "POST" && p === "/api/admin/channel") return adminChannel(await body(request), env, db);
+  if (m === "POST" && p === "/api/admin/config") return adminConfig(await body(request), db);
   return json({ error: "Not found" }, 404);
 }
 
 async function adminOverview(db) {
   const c = await db.prepare("SELECT * FROM campaigns ORDER BY (status='pending') DESC, id DESC LIMIT 100").all();
   const w = await db.prepare("SELECT * FROM withdrawals ORDER BY (status='pending') DESC, id DESC LIMIT 100").all();
-  return json({ campaigns: c.results, withdrawals: w.results });
+  const ch = await db.prepare("SELECT * FROM channels ORDER BY (status='pending') DESC, id DESC LIMIT 100").all();
+  const cf = await getConfig(db);
+  return json({
+    campaigns: c.results,
+    withdrawals: w.results,
+    channels: ch.results,
+    config: {
+      pub: cf.pubCpm / M,
+      click_pay: cf.clickPay / M,
+      click_cost: cf.clickCost / M,
+      click_enabled: cf.clickEnabled ? 1 : 0,
+      min_members: cf.minMembers,
+    },
+  });
 }
 
 async function adminCampaign(b, db) {
@@ -1049,4 +1353,48 @@ async function adminWithdrawal(b, db) {
     return json({ ok: true });
   }
   throw new Problem("Unknown action.");
+}
+
+async function adminChannel(b, env, db) {
+  const id = Number(b.id);
+  const row = await db.prepare("SELECT * FROM channels WHERE id=?").bind(id).first();
+  if (!row) throw new Problem("Channel not found.", 404);
+  if (row.status !== "pending") throw new Problem("Only pending channels can be reviewed.", 400);
+
+  if (b.action === "approve") {
+    await db.prepare("UPDATE channels SET status='approved', reject_reason=NULL, reviewed_at=? WHERE id=? AND status='pending'")
+      .bind(now(), id).run();
+    await notify(env, row.owner, "Your channel " + row.chat + " was approved for advertising.");
+    return json({ ok: true });
+  }
+  if (b.action === "reject") {
+    const reason = String(b.reason || "").trim().slice(0, 200);
+    if (!reason) throw new Problem("Enter a rejection reason.");
+    await db.prepare("UPDATE channels SET status='rejected', reject_reason=?, reviewed_at=? WHERE id=? AND status='pending'")
+      .bind(reason, now(), id).run();
+    await notify(env, row.owner, "Your channel " + row.chat + " was rejected. Reason: " + reason);
+    return json({ ok: true });
+  }
+  throw new Problem("Unknown action.");
+}
+
+async function adminConfig(b, db) {
+  const pub = Number(b.pub_cpm), click = Number(b.click_pay), cost = Number(b.click_cost);
+  const min = Number(b.min_members);
+  if (![pub, click, cost].every(v => isFinite(v) && v >= 0)) throw new Problem("Enter valid amounts.");
+  if (!Number.isInteger(min) || min < 1) throw new Problem("Minimum members must be a whole number of at least 1.");
+  if (pub > 15) throw new Problem("Publisher amount per 1000 views cannot exceed 15 USDT.");
+  if (cost < click) throw new Problem("Advertiser click cost must be at least the publisher click amount.");
+
+  const rows = [
+    ["pub_cpm_micro", String(Math.round(pub * M))],
+    ["click_micro", String(Math.round(click * M))],
+    ["click_cost_micro", String(Math.round(cost * M))],
+    ["click_enabled", b.click_enabled ? "1" : "0"],
+    ["min_channel_members", String(min)],
+  ];
+  await db.batch(rows.map(([k, v]) =>
+    db.prepare("INSERT OR REPLACE INTO platform_config (key, value) VALUES (?,?)").bind(k, v)
+  ));
+  return json({ ok: true });
 }

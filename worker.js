@@ -35,7 +35,9 @@ const PAGE = `<!DOCTYPE html>
   .dico { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
     background: rgba(255,255,255,.12); }
   .ditem.on .dico { background: #e8f2ff; }
-  .dswitch { margin-top: auto; width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(0,200,255,.4);
+  .dinfo { margin-top: auto; margin-bottom: 10px; font-size: 11px; color: #AAB7CE; line-height: 1.5;
+    padding: 10px; border-radius: 12px; background: rgba(0,0,0,.25); word-break: break-word; }
+  .dswitch { width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(0,200,255,.4);
     background: rgba(255,255,255,.08); color: #fff; font-weight: 700; font-size: 14px; }
   .hero { margin: 14px 16px; padding: 22px; border-radius: 26px; border: 1px solid rgba(0,200,255,.45);
     background: linear-gradient(160deg, #0b1f3f, #070B16 70%); box-shadow: 0 0 30px rgba(22,139,255,.25); }
@@ -148,6 +150,7 @@ const PAGE = `<!DOCTYPE html>
     <div><div class="dtitle" id="d-title">Publisher</div><div class="dsub">DASHBOARD</div></div>
   </div>
   <div id="d-items"></div>
+  <div class="dinfo" id="d-info"></div>
   <button class="dswitch" onclick="switchMode()" id="d-switch">Switch to Advertiser</button>
 </aside>
 
@@ -278,6 +281,11 @@ function renderDrawer() {
     return '<button class="ditem' + (CURRENT === i[0] ? " on" : "") + '" onclick="go(&quot;' + i[0] + '&quot;)">' +
       '<span class="dico">' + i[2] + '</span>' + i[1] + '</button>';
   }).join("");
+  var info = ME.check
+    ? "Your Telegram ID: " + ME.id + "<br>Admin IDs found on server: " + ME.check.admin_count +
+      "<br>Admin match: " + (ME.check.matched ? "YES" : "NO")
+    : "Loading...";
+  $("d-info").innerHTML = info;
 }
 
 function switchMode() {
@@ -1262,6 +1270,10 @@ async function meRoute(db, user, env, isAdmin) {
     hold_days: HOLD_SECONDS / 86400,
     deposit_bep20: env.DEPOSIT_BEP20 || "",
     deposit_btc: env.DEPOSIT_BTC || "",
+    check: {
+      admin_count: admins(env).size,
+      matched: isAdmin,
+    },
   });
 }
 

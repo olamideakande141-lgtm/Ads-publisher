@@ -184,7 +184,6 @@ var pendingBot = "";
 var BOT_CUR = null;
 var cfg = null;
 var memDevice = null;
-var CHECK_ICON = "&#10003;";
 var REGIONS = [
   ["Africa", "NIGERIA, SOUTH AFRICA, EGYPT, KENYA"],
   ["Asia", "INDIA, CHINA, JAPAN"],
@@ -195,9 +194,8 @@ var REGIONS = [
 ];
 var SLOTS = [];
 for (var h = 0; h < 24; h++) {
-  for (var mm of ["00", "30"]) {
-    SLOTS.push((h < 10 ? "0" : "") + h + ":" + mm);
-  }
+  SLOTS.push((h < 10 ? "0" : "") + h + ":00");
+  SLOTS.push((h < 10 ? "0" : "") + h + ":30");
 }
 
 function $(id) { return document.getElementById(id); }
@@ -455,7 +453,7 @@ function viewAddBot() {
   pendingBot = "";
   setMain(
     '<div class="card" style="margin-top:14px"><h3>Register a bot</h3>' +
-    '<p class="muted">Publishers earn for every verified view. You will put a verification code in your bot\'s About text.</p>' +
+    '<p class="muted">Publishers earn for every verified view. You will put a verification code in your bot&#39;s About text.</p>' +
     '<label>Your bot username</label><input id="in-bot" placeholder="@yourbot">' +
     '<button class="btn" onclick="botCode()">Get verification code</button>' +
     '<div id="step" style="margin-top:10px"></div></div>'
@@ -502,13 +500,12 @@ async function viewBot(id) {
 
 async function botVerifyNow() {
   var r = await api("/api/publisher/verify", { bot: BOT_CUR });
+  BOTS = [];
   if (r.key) {
     $("bot-out").innerHTML = '<div class="ok" style="margin-top:10px">Verified.</div><p><code>' + esc(r.key) + '</code></p>';
   } else {
     alertMsg("Verified.");
   }
-  BOTS = [];
-  await viewBot(BOTS.length ? 0 : 0).catch(function () {});
 }
 
 async function botRotate() {
